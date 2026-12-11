@@ -1068,6 +1068,8 @@ function updateKaeru(dt) {
     const X = ATTACKS[A.atk];
     const inLunge = A.atkT > X.lungeWin[0] && A.atkT < X.lungeWin[1];
     hero.vx = lerp(hero.vx, inLunge ? hero.dir * X.lunge : 0, dt * (inLunge ? 16 : 9));
+    if (A.onGround && A.y > 2 && hero.vx) { const nx = hero.x + hero.vx * dt;   /* l'élan d'un coup ne fait pas tomber d'un appui en hauteur (nacelle, fagot) : il s'arrête au bord */
+      for (const p of PROG.plats) if (Math.abs(p.h - A.y) < 4 && hero.x > p.x - 8 && hero.x < p.x + p.w + 8) { if (nx < p.x + 16 || nx > p.x + p.w - 16) hero.vx = 0; break; } }
   } else if (A.roll > 0) {
     A.roll -= dt; A.rollT += dt;
     const u = clamp(A.rollT / K3MOVE.rollTime, 0, 1);
@@ -2051,7 +2053,7 @@ function equipOverlay(c, n, ox, oy) {
 /* HOMOGÉNÉITÉ des poses de Kaeru : même taille de chapeau et mêmes couleurs que k4_repos.webp (référence).
    Table calculée par outils/modules/tests/homog_calc.js : par animation, s = facteur de taille, c = par zone (peau, kimono, rouges/chapeau, hakama)
    [dR, dG, dB, contraste, lum. moyenne], o = renfort du contour d'encre. window.__nohomog = true pour voir les poses brutes. */
-const K4_HOMOG = {"coup":{"s":0.877,"c":[[45.18,41.54,5.57,0.97,107.11],[12.59,9.23,16.48,1.04,54.64],[7.96,3.11,0.43,1,75.14],[7.81,5.78,-3.25,1.08,162.93]]},"tensho":{"s":0.802,"c":[[53.25,49.87,9.35,1.04,99.36],[11.87,6.07,12.72,1.09,57.13],[7.09,-5.18,-2.53,1.01,80.61],[21.54,16.64,8.27,1.14,151.14]]},"jishin":{"s":0.845,"c":[[49.27,48.04,6.76,1,101.92],[13.86,5.12,12.92,0.98,57.07],[8.24,-4.37,-1.97,0.99,79.73],[18.18,11.35,2.57,1.12,155.89]]},"plongeon":{"s":0.84,"c":[[36.55,37.01,8.67,0.98,112.03],[9.86,8.33,15.37,1.02,56.11],[0.79,-0.34,-1.05,0.99,79.49],[8.36,5.25,-3.88,1.09,163.15]]},"tsubame":{"s":0.821,"c":[[49.96,46.9,8.41,1.01,102.21],[13.61,4,9.57,0.96,58.17],[10.44,-5.41,-0.39,1,79.51],[24.3,15.11,8.56,1.11,151.18]]},"salto":{"s":0.835,"c":[[31.77,31.11,5.69,0.95,117.27],[18.37,12.12,21.33,1.05,50.67],[1.5,0.09,-0.57,1,78.97],[15.83,11.99,3.99,1.07,156.07]]},"coup_air":{"s":0.866,"c":[[36.87,37.14,8.36,0.97,111.9],[13.28,11.62,18.21,0.98,52.83],[4.02,2.01,1.02,0.97,76.91],[10.93,10.61,0.42,1.09,158.75]]},"accroupi":{"s":0.826,"c":[[40.55,41.57,6.42,0.99,108.39],[14.02,7.64,17.18,1.12,55.07],[9.51,-4.01,-1.48,0.99,79.09],[15.72,13.23,5.96,1.13,155.15]]},"marche_a":{"s":0.916,"c":[[5.28,3.47,4.27,0.92,141.69],[9.31,2.98,6.78,0.87,60.37],[-11.72,-1.55,1.92,0.93,83.63],[1.71,1.2,-3.07,1.03,167.44]]},"marche_b":{"c":[[6.06,2.89,4.21,0.92,141.8],[11.04,5.4,7.75,0.89,58.32],[-13.13,0.69,5.2,0.95,82.37],[-2.33,-3.72,-6.18,1.03,171.9]]},"demitour":{"s":0.835,"c":[[39.47,36.98,2.39,0.94,111.86],[12.81,7.03,15.29,1,56],[9.84,0.71,-0.1,0.98,76.05],[8.41,6.23,0.46,1.09,162.08]]},"touche":{"s":0.82,"c":[[39.14,37.8,7.33,0.96,110.94],[18.56,14.9,25.93,1.16,48.46],[8.28,2.55,1.08,1.01,75.31],[10.86,7.67,-2.19,1.07,160.79]]},"accroupi_sabre":{"s":0.821,"c":[[51.26,48.57,7.6,1,100.92],[11.58,4.71,14.46,1.05,57.83],[13.9,-0.46,-1.66,1,75.69],[16.87,12.75,4.11,1.17,155.29]]},"saut":{"s":0.83,"c":[[54.37,48.03,3.44,0.98,100.76],[18.77,10.99,21.75,1.08,51.16],[18.24,2.29,1.4,1.02,72.43],[16.95,9.63,1.2,1.09,157.43]]},"course_b":{"c":[[12.99,10.01,4.03,0.93,135.54],[6.54,2.32,4.16,0.85,61.88],[-15.43,0.59,3.28,0.96,83.33],[-2.16,-3.27,-8.68,1.03,171.86]]},"kote":{"s":0.826,"c":[[47.25,44.75,2.59,0.99,104.92],[20.61,10.18,20.97,1.19,51.18],[5.78,-9.04,-3.7,1.02,83.41],[22.69,13.89,8.72,1.14,152.36]]},"kaze":{"s":0.861,"c":[[48.39,43.49,5.02,0.97,105.06],[13.51,6.14,16.75,1.05,56.15],[1.62,-5.85,-3.31,0.98,82.74],[22.09,14,8.13,1.14,152.55]]},"demitour_sabre":{"s":0.84,"c":[[40.51,39.69,7.12,0.97,109.43],[12.08,2.54,12.12,0.99,59.22],[6.18,0.7,-0.8,1,77.23],[16.49,11.53,2.85,1.13,156.27]]},"guruma":{"s":0.785,"c":[[60.95,56.39,7.88,0.99,93.36],[19.3,8.8,18.42,1.06,52.66],[5.56,-4.78,-3.26,1.02,80.92],[19.55,13.21,8.03,1.1,153.79]]},"chute":{"s":0.776,"c":[[44.75,45.68,3.91,1,104.98],[20.08,14.44,25.59,1.19,48.32],[7.5,-3.15,-2.87,1.02,79.33],[16.12,13.54,2.86,1.11,155.19]]},"course_a":{"c":[[14.1,13.28,4.73,0.96,133.2],[12.27,6.53,14.42,0.99,56.55],[-10.77,-0.01,1.13,0.95,82.52],[0.16,-1.68,-6.4,1.05,169.98]]},"vrille":{"s":0.84,"c":[[53.6,50.84,2.14,0.93,99.48],[21.8,15.22,27.25,1.18,47.15],[6.31,-1.38,-1.86,1.01,78.54],[18.42,14.54,6.55,1.08,153.5]]},"coursesabre_b":{"s":0.85,"c":[[52.43,49.19,9.43,0.99,100],[16.33,10.09,18.47,1.05,52.79],[0.23,1.76,1.95,1,78.09],[10.68,8.81,0.74,1.1,159.85]]},"glissade":{"s":0.802,"c":[[41.37,40.9,7.41,0.99,108.43],[22.01,15.79,28.65,1.2,46.6],[5.66,-4.37,0.02,1,80.29],[18.99,12.91,4.72,1.11,154.49]]},"zuki":{"s":0.871,"c":[[56.06,52.98,6.44,1.01,97],[17.99,8.83,18.43,1.18,53.04],[10.76,-6.63,-3.69,1.01,80.5],[26.87,20.38,13.31,1.18,146.78]]},"coursesabre_a":{"s":0.835,"c":[[48.25,45.21,4.44,0.96,104.15],[11.59,7.68,15.83,0.98,55.92],[4.37,2.4,-0.31,1,76.72],[10.77,11.35,1.42,1.11,158.24]]},"raiko":{"s":0.826,"c":[[58.49,51.71,7.18,1.02,96.94],[21.63,12.61,23.22,1.2,49.19],[8.08,-5.13,-2.52,1.03,80.29],[18.35,13.31,8.04,1.13,154.09]]},"dash":{"s":0.835,"c":[[45.64,41.94,2.11,1,107.12],[4.23,4.62,12.69,0.97,60.28],[3.44,1.29,-1.19,1.04,77.75],[7.12,6.56,-1.56,1.07,162.49]]},"charge":{"s":0.84,"c":[[53.96,48.42,5.17,0.98,100.46],[15.02,7.63,17.53,1.13,54.74],[2.28,-4.29,-4.37,1.04,81.74],[17.54,13.16,5.92,1.12,154.65]]},"nagare":{"s":0.821,"c":[[61.59,57.96,5.46,1.03,92.51],[10.61,0.03,8.15,1.06,61.57],[2.18,-9.36,-6.41,1.03,84.99],[21.11,15.38,8.31,1.14,152.01]]},"barai":{"s":0.845,"c":[[58.41,53.21,7.83,1.08,96.01],[14.15,5.03,13.19,1.17,57.01],[8.53,-4.45,-3.41,1.07,79.85],[24.05,18.07,9.58,1.17,149.4]]},"course_d":{"c":[[2.86,4.09,-3.31,0.9,142.88],[12.66,6.88,15.14,0.94,56.15],[-16.05,-4.89,3.05,0.94,86.78],[-4.23,-8.1,-11.2,1.03,175.61]]},"course_c":{"c":[[-0.46,-2.47,-2.46,0.92,147.65],[20.37,10.23,21.5,1.17,51.16],[-20.38,-6.53,4.08,0.93,88.93],[7.46,4.54,0.02,1,163.41]]},"fin":{"c":[[42.5,43.2,10.03,1.03,106.45],[22.39,14.09,23.72,1.2,48.03],[3.32,-4.49,-2.7,1.01,81.36],[14.11,9.52,9.75,1.04,157.41]]},"leger":{"c":[[49.41,48.92,14.86,1.09,100.47],[22.56,14.57,23.12,1.2,47.77],[5.87,-4.05,-2.86,1,80.35],[16.82,12.89,11.9,1.08,154.37]]},"lourd":{"c":[[68.27,69.55,14.17,1.09,82.71],[27.55,19.1,28.41,1.2,43.01],[19.96,-6.8,-2.68,0.98,77.73],[17.55,13.38,11.09,1.07,153.95]]},"parade":{"c":[[54.1,55.1,12.68,1.07,95.65],[33.19,26.02,38.77,1.2,36.1],[12.63,-4.57,-4.05,0.97,78.76],[22.88,20.28,14.73,1.08,147.88]]},"riposte":{"c":[[52.29,52.63,13.54,1.09,97.56],[27.64,19.96,29.55,1.2,42.35],[11.6,-1.58,-1.84,0.99,77.06],[18.85,15.16,12.35,1.05,152.37]]},"final":{"c":[[61.85,63.18,13.38,1.1,88.49],[32.63,25.81,36.91,1.2,36.6],[21.65,-2.49,-1.39,0.97,74.54],[19.88,17.52,12.46,1.05,150.66]]},"cs":{"s":0.94,"c":[[19.25,15.44,11.39,1.04,129.65],[10.71,12.4,14.02,1.15,53.6],[-3.31,1.41,-0.03,1.04,79.58],[3.41,2.41,-1.63,1.01,166.06]],"o":0.45},"accroche":{"c":[[32.7,26.41,15.31,1.1,118.71],[21.41,17.16,18.19,1.2,47.12],[2.31,4.58,3.3,1.01,75.65],[3.65,3.76,4.82,1.1,164.49]],"o":0.58},"retab":{"c":[[32.73,26.11,14.31,1.07,118.99],[14.39,10.52,11.75,1.09,53.85],[6.63,4.91,2.41,0.99,74.26],[1.4,0.67,2.03,1.06,167.29]],"o":0.52},"mur":{"c":[[30.85,32.26,18.88,1.2,115.42],[25.43,23.94,31.89,1.2,40.41],[22.95,10.04,5.36,0.98,66.01],[3.48,0.96,1.15,1.05,166.59]],"o":0.8},"reb":{"c":[[18.06,20.52,-6.96,1.07,129.03],[13.03,14.71,18.33,1.2,51.07],[3.48,-5.61,-5.73,1.02,82.31],[9.39,11.22,10.49,1.08,157.74]],"o":1},"paroi":{"s":1.193,"c":[[45.39,39.8,23.78,1.2,106.07],[5.78,7.81,8.16,1.2,58.43],[9.19,8.59,2.27,1.16,71.34],[9.22,22.04,10.65,1.2,151.39]],"o":1},"lg_v":{"c":[[15.28,13.07,3.3,1,133.13],[10.29,3.59,4,0.97,60.03],[5.95,3.72,2,1.01,75.21],[-10.38,-9.54,-1.59,1.08,177.25]]},"lg_antic":{"s":0.877,"c":[[-0.22,-1,-1.83,1.07,146.65],[4.66,3.67,0.71,1.2,62.03],[6.56,1.31,2.83,0.96,76.36],[-0.34,0,-2.33,1.09,168.69]]},"lg_tir":{"s":0.887,"c":[[0.74,0.55,1.09,1.08,145.12],[4.19,3.82,1.66,1.2,61.98],[6.24,1.45,3.07,0.97,76.34],[-1.61,-1.03,-4.12,1.1,169.87]]},"lg_tendu":{"s":0.899,"c":[[2.27,2.18,3.59,1.09,143.42],[5.08,5.98,6.38,1.2,59.92],[7.42,2.18,3.47,0.98,75.52],[3.21,3.02,-0.92,1.07,165.69]]},"lg_decol":{"s":0.893,"c":[[-4.34,-2.64,3.68,1.11,148.24],[5.29,3.37,1.14,1.14,61.97],[11.52,3.51,4.2,0.98,73.42],[-1.15,-1.27,-2.87,1.08,169.74]]},"lg_vol":{"s":0.899,"c":[[-4.74,-2.31,-3.48,1.07,148.95],[1.67,1.58,-0.97,1.2,64.35],[6.71,2.41,1.96,0.97,75.76],[2.37,4.76,2.55,1.05,164.53]]},"lg_arr":{"s":0.928,"c":[[-2.2,-0.37,8.48,1.08,145.73],[5.42,5.39,1.9,1.2,60.66],[3.71,-1.03,4.37,0.96,78.42],[2.09,5.79,-1.36,1.14,164.44]]},"lg_aim":{"s":0.855,"c":[[15.55,18.44,1.77,1.1,130.05],[7.56,4.53,6.89,1.1,59.97],[11.38,0.6,0.32,0.97,75.61],[2.46,-2.62,-0.48,1,169.19]]},"lg_air":{"s":0.871,"c":[[16.66,19.34,2.94,1.11,129.05],[5.61,3.31,7.24,1.09,61.24],[18.53,5.7,3.35,1.02,70.12],[0.6,-3.69,-1.65,1.02,170.5]]}};
+const K4_HOMOG = {"coup":{"c":[[45.18,41.54,5.57,0.97,107.11],[12.59,9.23,16.48,1.04,54.64],[7.96,3.11,0.43,1,75.14],[7.81,5.78,-3.25,1.08,162.93]]},"tensho":{"c":[[53.25,49.87,9.35,1.04,99.36],[11.87,6.07,12.72,1.09,57.13],[7.09,-5.18,-2.53,1.01,80.61],[21.54,16.64,8.27,1.14,151.14]]},"jishin":{"c":[[49.27,48.04,6.76,1,101.92],[13.86,5.12,12.92,0.98,57.07],[8.24,-4.37,-1.97,0.99,79.73],[18.18,11.35,2.57,1.12,155.89]]},"plongeon":{"c":[[36.55,37.01,8.67,0.98,112.03],[9.86,8.33,15.37,1.02,56.11],[0.79,-0.34,-1.05,0.99,79.49],[8.36,5.25,-3.88,1.09,163.15]]},"tsubame":{"c":[[49.96,46.9,8.41,1.01,102.21],[13.61,4,9.57,0.96,58.17],[10.44,-5.41,-0.39,1,79.51],[24.3,15.11,8.56,1.11,151.18]]},"salto":{"c":[[31.77,31.11,5.69,0.95,117.27],[18.37,12.12,21.33,1.05,50.67],[1.5,0.09,-0.57,1,78.97],[15.83,11.99,3.99,1.07,156.07]]},"coup_air":{"c":[[36.87,37.14,8.36,0.97,111.9],[13.28,11.62,18.21,0.98,52.83],[4.02,2.01,1.02,0.97,76.91],[10.93,10.61,0.42,1.09,158.75]]},"accroupi":{"c":[[40.55,41.57,6.42,0.99,108.39],[14.02,7.64,17.18,1.12,55.07],[9.51,-4.01,-1.48,0.99,79.09],[15.72,13.23,5.96,1.13,155.15]]},"marche_a":{"c":[[5.28,3.47,4.27,0.92,141.69],[9.31,2.98,6.78,0.87,60.37],[-11.72,-1.55,1.92,0.93,83.63],[1.71,1.2,-3.07,1.03,167.44]]},"marche_b":{"c":[[6.06,2.89,4.21,0.92,141.8],[11.04,5.4,7.75,0.89,58.32],[-13.13,0.69,5.2,0.95,82.37],[-2.33,-3.72,-6.18,1.03,171.9]]},"demitour":{"c":[[39.47,36.98,2.39,0.94,111.86],[12.81,7.03,15.29,1,56],[9.84,0.71,-0.1,0.98,76.05],[8.41,6.23,0.46,1.09,162.08]]},"touche":{"c":[[39.14,37.8,7.33,0.96,110.94],[18.56,14.9,25.93,1.16,48.46],[8.28,2.55,1.08,1.01,75.31],[10.86,7.67,-2.19,1.07,160.79]]},"accroupi_sabre":{"c":[[51.26,48.57,7.6,1,100.92],[11.58,4.71,14.46,1.05,57.83],[13.9,-0.46,-1.66,1,75.69],[16.87,12.75,4.11,1.17,155.29]]},"saut":{"c":[[54.37,48.03,3.44,0.98,100.76],[18.77,10.99,21.75,1.08,51.16],[18.24,2.29,1.4,1.02,72.43],[16.95,9.63,1.2,1.09,157.43]]},"course_b":{"c":[[12.99,10.01,4.03,0.93,135.54],[6.54,2.32,4.16,0.85,61.88],[-15.43,0.59,3.28,0.96,83.33],[-2.16,-3.27,-8.68,1.03,171.86]]},"kote":{"c":[[47.25,44.75,2.59,0.99,104.92],[20.61,10.18,20.97,1.19,51.18],[5.78,-9.04,-3.7,1.02,83.41],[22.69,13.89,8.72,1.14,152.36]]},"kaze":{"c":[[48.39,43.49,5.02,0.97,105.06],[13.51,6.14,16.75,1.05,56.15],[1.62,-5.85,-3.31,0.98,82.74],[22.09,14,8.13,1.14,152.55]]},"demitour_sabre":{"c":[[40.51,39.69,7.12,0.97,109.43],[12.08,2.54,12.12,0.99,59.22],[6.18,0.7,-0.8,1,77.23],[16.49,11.53,2.85,1.13,156.27]]},"guruma":{"c":[[60.95,56.39,7.88,0.99,93.36],[19.3,8.8,18.42,1.06,52.66],[5.56,-4.78,-3.26,1.02,80.92],[19.55,13.21,8.03,1.1,153.79]]},"chute":{"c":[[44.75,45.68,3.91,1,104.98],[20.08,14.44,25.59,1.19,48.32],[7.5,-3.15,-2.87,1.02,79.33],[16.12,13.54,2.86,1.11,155.19]]},"course_a":{"c":[[14.1,13.28,4.73,0.96,133.2],[12.27,6.53,14.42,0.99,56.55],[-10.77,-0.01,1.13,0.95,82.52],[0.16,-1.68,-6.4,1.05,169.98]]},"vrille":{"c":[[53.6,50.84,2.14,0.93,99.48],[21.8,15.22,27.25,1.18,47.15],[6.31,-1.38,-1.86,1.01,78.54],[18.42,14.54,6.55,1.08,153.5]]},"coursesabre_b":{"c":[[52.43,49.19,9.43,0.99,100],[16.33,10.09,18.47,1.05,52.79],[0.23,1.76,1.95,1,78.09],[10.68,8.81,0.74,1.1,159.85]]},"glissade":{"c":[[41.37,40.9,7.41,0.99,108.43],[22.01,15.79,28.65,1.2,46.6],[5.66,-4.37,0.02,1,80.29],[18.99,12.91,4.72,1.11,154.49]],"s":1.18},"zuki":{"c":[[56.06,52.98,6.44,1.01,97],[17.99,8.83,18.43,1.18,53.04],[10.76,-6.63,-3.69,1.01,80.5],[26.87,20.38,13.31,1.18,146.78]]},"coursesabre_a":{"c":[[48.25,45.21,4.44,0.96,104.15],[11.59,7.68,15.83,0.98,55.92],[4.37,2.4,-0.31,1,76.72],[10.77,11.35,1.42,1.11,158.24]]},"raiko":{"c":[[58.49,51.71,7.18,1.02,96.94],[21.63,12.61,23.22,1.2,49.19],[8.08,-5.13,-2.52,1.03,80.29],[18.35,13.31,8.04,1.13,154.09]]},"dash":{"c":[[45.64,41.94,2.11,1,107.12],[4.23,4.62,12.69,0.97,60.28],[3.44,1.29,-1.19,1.04,77.75],[7.12,6.56,-1.56,1.07,162.49]]},"charge":{"c":[[53.96,48.42,5.17,0.98,100.46],[15.02,7.63,17.53,1.13,54.74],[2.28,-4.29,-4.37,1.04,81.74],[17.54,13.16,5.92,1.12,154.65]]},"nagare":{"c":[[61.59,57.96,5.46,1.03,92.51],[10.61,0.03,8.15,1.06,61.57],[2.18,-9.36,-6.41,1.03,84.99],[21.11,15.38,8.31,1.14,152.01]]},"barai":{"c":[[58.41,53.21,7.83,1.08,96.01],[14.15,5.03,13.19,1.17,57.01],[8.53,-4.45,-3.41,1.07,79.85],[24.05,18.07,9.58,1.17,149.4]]},"course_d":{"c":[[2.86,4.09,-3.31,0.9,142.88],[12.66,6.88,15.14,0.94,56.15],[-16.05,-4.89,3.05,0.94,86.78],[-4.23,-8.1,-11.2,1.03,175.61]]},"course_c":{"c":[[-0.46,-2.47,-2.46,0.92,147.65],[20.37,10.23,21.5,1.17,51.16],[-20.38,-6.53,4.08,0.93,88.93],[7.46,4.54,0.02,1,163.41]]},"fin":{"c":[[42.5,43.2,10.03,1.03,106.45],[22.39,14.09,23.72,1.2,48.03],[3.32,-4.49,-2.7,1.01,81.36],[14.11,9.52,9.75,1.04,157.41]]},"leger":{"c":[[49.41,48.92,14.86,1.09,100.47],[22.56,14.57,23.12,1.2,47.77],[5.87,-4.05,-2.86,1,80.35],[16.82,12.89,11.9,1.08,154.37]]},"lourd":{"c":[[68.27,69.55,14.17,1.09,82.71],[27.55,19.1,28.41,1.2,43.01],[19.96,-6.8,-2.68,0.98,77.73],[17.55,13.38,11.09,1.07,153.95]]},"parade":{"c":[[54.1,55.1,12.68,1.07,95.65],[33.19,26.02,38.77,1.2,36.1],[12.63,-4.57,-4.05,0.97,78.76],[22.88,20.28,14.73,1.08,147.88]]},"riposte":{"c":[[52.29,52.63,13.54,1.09,97.56],[27.64,19.96,29.55,1.2,42.35],[11.6,-1.58,-1.84,0.99,77.06],[18.85,15.16,12.35,1.05,152.37]]},"final":{"c":[[61.85,63.18,13.38,1.1,88.49],[32.63,25.81,36.91,1.2,36.6],[21.65,-2.49,-1.39,0.97,74.54],[19.88,17.52,12.46,1.05,150.66]]},"cs":{"c":[[19.25,15.44,11.39,1.04,129.65],[10.71,12.4,14.02,1.15,53.6],[-3.31,1.41,-0.03,1.04,79.58],[3.41,2.41,-1.63,1.01,166.06]],"o":0.45},"accroche":{"c":[[32.7,26.41,15.31,1.1,118.71],[21.41,17.16,18.19,1.2,47.12],[2.31,4.58,3.3,1.01,75.65],[3.65,3.76,4.82,1.1,164.49]],"o":0.58},"retab":{"c":[[32.73,26.11,14.31,1.07,118.99],[14.39,10.52,11.75,1.09,53.85],[6.63,4.91,2.41,0.99,74.26],[1.4,0.67,2.03,1.06,167.29]],"o":0.52},"mur":{"c":[[30.85,32.26,18.88,1.2,115.42],[25.43,23.94,31.89,1.2,40.41],[22.95,10.04,5.36,0.98,66.01],[3.48,0.96,1.15,1.05,166.59]],"o":0.8},"reb":{"c":[[18.06,20.52,-6.96,1.07,129.03],[13.03,14.71,18.33,1.2,51.07],[3.48,-5.61,-5.73,1.02,82.31],[9.39,11.22,10.49,1.08,157.74]],"o":1},"paroi":{"s":1.193,"c":[[45.39,39.8,23.78,1.2,106.07],[5.78,7.81,8.16,1.2,58.43],[9.19,8.59,2.27,1.16,71.34],[9.22,22.04,10.65,1.2,151.39]],"o":1},"lg_v":{"c":[[15.28,13.07,3.3,1,133.13],[10.29,3.59,4,0.97,60.03],[5.95,3.72,2,1.01,75.21],[-10.38,-9.54,-1.59,1.08,177.25]]},"lg_antic":{"c":[[-0.22,-1,-1.83,1.07,146.65],[4.66,3.67,0.71,1.2,62.03],[6.56,1.31,2.83,0.96,76.36],[-0.34,0,-2.33,1.09,168.69]]},"lg_tir":{"c":[[0.74,0.55,1.09,1.08,145.12],[4.19,3.82,1.66,1.2,61.98],[6.24,1.45,3.07,0.97,76.34],[-1.61,-1.03,-4.12,1.1,169.87]]},"lg_tendu":{"c":[[2.27,2.18,3.59,1.09,143.42],[5.08,5.98,6.38,1.2,59.92],[7.42,2.18,3.47,0.98,75.52],[3.21,3.02,-0.92,1.07,165.69]]},"lg_decol":{"c":[[-4.34,-2.64,3.68,1.11,148.24],[5.29,3.37,1.14,1.14,61.97],[11.52,3.51,4.2,0.98,73.42],[-1.15,-1.27,-2.87,1.08,169.74]]},"lg_vol":{"c":[[-4.74,-2.31,-3.48,1.07,148.95],[1.67,1.58,-0.97,1.2,64.35],[6.71,2.41,1.96,0.97,75.76],[2.37,4.76,2.55,1.05,164.53]]},"lg_arr":{"c":[[-2.2,-0.37,8.48,1.08,145.73],[5.42,5.39,1.9,1.2,60.66],[3.71,-1.03,4.37,0.96,78.42],[2.09,5.79,-1.36,1.14,164.44]]},"lg_aim":{"c":[[15.55,18.44,1.77,1.1,130.05],[7.56,4.53,6.89,1.1,59.97],[11.38,0.6,0.32,0.97,75.61],[2.46,-2.62,-0.48,1,169.19]]},"lg_air":{"c":[[16.66,19.34,2.94,1.11,129.05],[5.61,3.31,7.24,1.09,61.24],[18.53,5.7,3.35,1.02,70.12],[0.6,-3.69,-1.65,1.02,170.5]]}};
 function k4W(r, g, b) {
   r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn + 1e-6, s = mx ? (mx - mn) / mx : 0;
   let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; if (h < 0) h += 1; const hw = h > .7 ? h - 1 : h;
@@ -5708,7 +5710,7 @@ const NODES = [
   { id: 'l_englouti', r: 1, kind: 'arene', title: 'Le torii englouti', sub: '沈 む 鳥 居', set: 'lac2j', mid: 'all', midOff: 2, props: { back: ['l2_torii@.1', 'l2_digue@.24', 'l2_torii@.36', 'l2_phare@.48', 'l2_torii@.58', 'l2_digue@.72', 'l2_torii@.87'], ground: [], front: ['l2_pilier', 'l2_susuki', 'l2_branche', 'l2_pilier', 'l2_susuki', 'l2_filet', 'l2_pilier'] }, gates: [.1, .38, .66], heal: [.48], x: .45, y: .3, links: ['l_pilotis'], story: 'Le lac a monté. Les torii marchent dans l’eau.', desc: 'Une allée de torii que le lac a engloutie.' },
   { id: 'l_pilotis', r: 1, kind: 'arene', title: 'Les cabanes sur pilotis', sub: '水 上 の 家', set: 'lac2c', mid: 'all', midOff: 3, props: { back: ['l2_cabane@.08', 'l2_filets@.22', 'l2_cabane@.36', 'l2_phare@.45', 'l2_nasses@.52', 'l2_cabane@.63', 'l2_sechoir@.77', 'l2_cabane@.88'], ground: [], front: ['l2_poteau', 'l2_filet', 'l2_susuki', 'l2_poteau', 'l2_branche', 'l2_susuki', 'l2_filet', 'l2_poteau'] }, gates: [.1, .36, .62, .82], heal: [.45], x: .55, y: .45, links: ['l_digue'], desc: 'Le village sur l’eau, au crépuscule. Les archers du clan tiennent les toits.' },
   { id: 'l_digue', r: 1, kind: 'arene', title: 'La digue des tempêtes', sub: '防 波 堤', set: 'lac2r', mid: 'all', midOff: 4, props: { back: ['l2_digue@.06', 'l2_phare@.18', 'l2_digue@.3', 'l2_digue@.46', 'l2_barque@.58', 'l2_digue@.7', 'l2_digue@.86'], ground: [], front: ['l2_poteau', 'l2_branche', 'l2_susuki', 'l2_pilier', 'l2_poteau'] }, gates: [.1, .38, .66], heal: [.18], x: .63, y: .3, links: ['l_ile'], story: 'L’orage arrive du gouffre. Les vagues passent par-dessus la digue.', desc: 'Un brise-lames sous la pluie, battu par les vagues.' },
-  { id: 'l_phare', r: 1, kind: 'arene', title: 'Le phare de pierre', sub: '石 の 灯 台', set: 'lac2n', mid: 'all', midOff: 5, props: { back: ['l2_digue@.08', 'l2_torii@.22', 'l2_phare@.4', 'l2_digue@.55', 'l2_torii@.7', 'l2_phare@.86'], ground: [], front: ['l2_branche', 'l2_susuki', 'l2_pilier', 'l2_poteau', 'l2_branche', 'l2_susuki'] }, gates: [.1, .36, .62, .82], heal: [.4], x: .79, y: .3, links: ['l_gouffre'], story: 'Le dernier feu du lac. Au-delà, il n’y a plus que le tourbillon.', desc: 'Le grand tōrō qui guidait les barques. Le clan y a posté ses archers.' },
+  { id: 'l_phare', r: 1, kind: 'arene', title: 'Le phare de pierre', sub: '石 の 灯 台', set: 'lac2n', mid: 'all', midOff: 5, props: { back: ['l2_digue@.08', 'l2_torii@.22', 'l2_phare@.4', 'l2_digue@.55', 'l2_torii@.7', 'l2_phare@.86'], ground: [], front: ['l2_branche', 'l2_susuki', 'l2_pilier', 'l2_poteau', 'l2_branche', 'l2_susuki'] }, gates: [.1, .36, .62, .82], heal: [.4], x: .79, y: .3, links: ['l_gouffre'], upExit: true, story: 'Le dernier feu du lac. Au-delà, il n’y a plus que le tourbillon.', desc: 'Le grand tōrō qui guidait les barques. Le clan y a posté ses archers.' },
   { id: 'l_grotte', r: 1, kind: 'sous', parent: 'l_barques', title: 'La grotte sous le lac', sub: '湖 底 の 洞   ·   sous-niveau', set: 'grotte_lac', x: .35, y: .92, waves: 's', story: 'Une chaîne énorme traverse la grotte et plonge vers le gouffre.', desc: 'Un autel oublié, et la chaîne qui retient Ō-namazu.' },
   { id: 'l_gouffre', props: { back: [], ground: [], front: ['gp_rocher', 'gp_susuki', 'gp_pendants', 'gp_lanterne', 'gp_susuki', 'gp_chaine'] }, r: 1, kind: 'boss', title: 'Le gouffre d’Ō-namazu', sub: '大 鯰 の 渦', set: 'gouf2', mid: 'all', x: .91, y: .45, links: ['b_pousses'], gates: [0, .38, .73],
     story: 'Sous le tourbillon, quelque chose d’immense tire sur ses chaînes.', desc: 'Le gardien du lac, enchaîné par le clan.' },
@@ -5721,7 +5723,7 @@ const NODES = [
   { id: 'b_maison', r: 2, kind: 'sous', parent: 'b_hameau', title: 'La maison de la famille Take', sub: '家   ·   sous-niveau', set: 'maison_b', x: .2, y: .9, story: 'Le foyer est encore tiède. Ils sont partis en courant.', desc: 'Une maison pillée par le clan.' },
   { id: 'b_atelier', r: 2, kind: 'sous', parent: 'b_hameau', title: 'L’atelier du vannier', sub: '籠 屋   ·   sous-niveau', set: 'atelier_b', x: .34, y: .9, story: 'Des paniers à moitié tressés. Le vannier n’a pas eu le temps de finir.', desc: 'L’atelier où l’on tresse le bambou.' },
   { id: 'b_cabane', r: 2, kind: 'sous', parent: 'b_hameau', title: 'La cabane du vieux coupeur', sub: '庵   ·   sous-niveau', set: 'cabane', x: .27, y: .72, desc: 'Le vieux coupeur raconte la femme qui chantait aux bambous.' },
-  { id: 'b_pont', r: 2, kind: 'arene', title: 'Le pont de bambou', sub: '竹 の 橋', set: 'bamb3j', mid: 'all', midOff: 2, props: { back: ['b3_pont@.08', 'b3_tiges@.24', 'b3_pont@.4', 'b3_pousses@.55', 'b3_pont@.7', 'b3_chevalet@.86'], ground: [], front: ['b3_feuilles', 'b3_tige', 'b3_fougere', 'b3_tige', 'b3_feuilles', 'b3_touffe', 'b3_tige'] }, gates: [.1, .38, .66], heal: [.5], x: 0.36, y: 0.2, links: ['b_sentier'], desc: 'Un ravin, des ponts de cordes, et des pandas qui s’y balancent.' },
+  { id: 'b_pont', r: 2, kind: 'arene', title: 'Le pont de bambou', sub: '竹 の 橋', set: 'bamb3j', sol: 'bamb3_sol_pont', mid: 'all', midOff: 2, props: { back: ['b3_pont@.08', 'b3_tiges@.24', 'b3_pont@.4', 'b3_pousses@.55', 'b3_pont@.7', 'b3_chevalet@.86'], ground: [], front: ['b3_feuilles', 'b3_tige', 'b3_fougere', 'b3_tige', 'b3_feuilles', 'b3_touffe', 'b3_tige'] }, gates: [.1, .38, .66], heal: [.5], x: 0.36, y: 0.2, links: ['b_sentier'], desc: 'Un ravin, des ponts de cordes, et des pandas qui s’y balancent.' },
   { id: 'b_sentier', props: { back: ['jizo', 'jizo', 'lanterne_p'], ground: ['jizo', 'lanterne_p', 'pousses'], front: ['bt_tronc1', 'bt_feuil1', 'bt_touffe1', 'bt_tronc3', 'bt_erable', 'bt_rocher', 'bt_tronc2', 'bt_feuil2', 'bt_touffe2', 'bt_tronc4', 'bt_tronc5'] }, r: 2, kind: 'arene', title: 'Le sentier des jizo', sub: '地 蔵 の 道', set: 'bamb2', mid: 'jizo', x: .44, y: .38, links: ['b_pluie', 'b_ruisseau'], waves: 't2', desc: 'Entre les statues jizo, les premiers soldats du clan.' },
   { id: 'b_pluie', r: 2, kind: 'arene', title: 'La forêt sous la pluie', sub: '雨 の 竹 林', set: 'bamb3r', mid: 'all', midOff: 3, props: { back: ['b3_abri@.08', 'b3_mare@.22', 'b3_tiges@.36', 'b3_abri@.5', 'b3_pousses@.64', 'b3_abri@.8'], ground: [], front: ['b3_tige', 'b3_fougere', 'b3_feuilles', 'b3_touffe', 'b3_tige', 'b3_fougere', 'b3_touffe'] }, gates: [.1, .36, .62, .82], heal: [.08], x: 0.52, y: 0.2, links: ['b_tombes'], story: 'La pluie cogne sur les tiges creuses comme mille tambours.', desc: 'Sous l’averse, les yokai du bois se réveillent.' },
   { id: 'b_tombes', r: 2, kind: 'arene', title: 'Les tombes des coupeurs', sub: '樵 の 墓', set: 'bamb3c', mid: 'all', midOff: 4, props: { back: ['b3_steles@.07', 'b3_pousses@.2', 'b3_steles@.34', 'b3_abri@.48', 'b3_steles@.62', 'b3_tiges@.76', 'b3_steles@.88'], ground: [], front: ['b3_tige', 'b3_fougere', 'b3_feuilles', 'b3_tige', 'b3_touffe', 'b3_fougere', 'b3_tige'] }, gates: [.1, .38, .66], heal: [.5], x: 0.6, y: 0.38, links: ['b_lucioles'], desc: 'Les coupeurs sont enterrés là où ils ont travaillé.' },
@@ -5816,6 +5818,7 @@ const NODES = [
 ];
 NODES.find(n => n.id === 's_saisons').links = ['s_aosagi'];
 NODES.push({ id: 'l_hauteurs', r: 1, kind: 'arene', title: 'Les hauteurs des pilotis', sub: '高 み   ·   zone test', set: 'lac2a', mid: 'all', midOff: 3, props: { back: ['l2_cabane@.3', 'l2_phare@.62'], ground: [], front: ['l2_susuki', 'l2_poteau'] }, x: .5, y: .95, hidden: true, test: true, links: [], desc: 'Zone test : grimper, s’accrocher, rallumer les lanternes.' });
+NODES.push({ id: 'l_defis', r: 1, kind: 'arene', title: 'L’atelier des défis', sub: '高 み   ·   maquette', set: 'mar3a', mid: 'all', midOff: 0, props: { back: [], ground: [], front: [] }, x: .5, y: .95, hidden: true, test: true, links: [], desc: 'Maquette : les modules à défi (lucioles, bulles, feuilles-pivots, effondrement en chaîne).' });
 NODES.push({ id: 'l_maquette', r: 1, kind: 'arene', title: 'L’atelier des mécanismes', sub: '高 み   ·   maquette', set: 'lac2a', mid: 'all', midOff: 3, props: { back: ['l2_cabane@.3', 'l2_phare@.62'], ground: [], front: ['l2_susuki', 'l2_poteau'] }, x: .5, y: .95, hidden: true, test: true, links: [], desc: 'Maquette : chaque mécanisme du level design, en blocs gris.' });
 const NODE = Object.fromEntries(NODES.map(n => [n.id, n]));
 /* ennemis par lieu : le clan du Héron (soldats à la lance) là où il occupe le pays, et les trois boss peints */
@@ -5963,7 +5966,7 @@ function makeLevel(n) {
   } else {
     const gh = M.sol[1], surf = M.sol_surf, walk = V.walkIn != null ? surf + V.walkIn : V.walk ?? surf + clamp(.28 * (gh - surf), 26, 120);
     const gy = Math.round(GL0 - walk), surfY = gy + surf; cfg.surfY = surfY;
-    cfg.ground = { file: `w_${B}_sol.webp`, s: 1, y: gy, f: 1, waterTop: V.water ?? 99999 };
+    cfg.ground = { file: `w_${n.sol || B + '_sol'}.webp`, s: 1, y: gy,   /* n.sol : sol repeint pour ce seul lieu (ravin du pont) */ f: 1, waterTop: V.water ?? 99999 };
     cfg.groundGlows = M.sol_glows;
     const key = M.mids[n.mid] ? n.mid : Object.keys(M.mids)[0], mv = M.mids[key];
     // le pied du plan moyen se cache derrière le sol ; si des éléments touchent le haut de l'image (arbre, poteau coupés),
@@ -6022,7 +6025,7 @@ function layoutGeneric(n, V) {
 function linExits(n, M) {
   const W = M.sol[0], ex = [], prev = NODES.find(m => (m.links || []).includes(n.id) && !m.parent);
   if (prev) ex.push({ to: prev.id, x: 330 / (2 * W), back: true });
-  if ((n.links || [])[0]) ex.push({ to: n.links[0], x: (W - 330) / (2 * W) });
+  if ((n.links || [])[0] && !n.upExit) ex.push({ to: n.links[0], x: (W - 330) / (2 * W) });   /* upExit : la sortie suivante est en hauteur (élément mk « sortie ») */
   else if (n.kind === 'boss') ex.push({ to: '__carte', x: (W - 330) / (2 * W) });
   for (const [k, g] of gateNb(n.id)) {
     if (g.from === n.id) ex.push({ to: k, x: .25, gate: g.don, lab: g.lab });
@@ -6545,17 +6548,24 @@ const VERT_DEF = {
      - l'épave : on monte sur le pont ; la vergue et son coffre sont trop hauts : la langue sur le nœud de la vergue (ou le nœud du mât, depuis le sol) ;
      - le torii ruiné : on rebondit entre ses piliers (lanterne).
      Hauteurs réglées sur Kaeru : il atteint un rebord jusqu'à ~760 au-dessus de ses pieds et franchit ~1 100 de vide ; tout ce qui est « à la langue » est au-delà. */
+  /* Chapitre 1 — La grève aux galets (level_design/04_lac.md) : épaves d'esprit en l'air, rien posé au sol.
+     1 550 – 4 140 (entre les combats 1 et 2) : planches d'épave en chaîne 360 → 840 → coque qui monte (1 000 ↔ 1 450) → linteau de torii (1 600 : jarre, coffre, lanterne).
+     7 300 – 9 450 (après le combat 3) : du haut de la tour de guet peinte (1 521), lucioles au-dessus du lac → cache (1 700 : coffre PV, jarre).
+     Pièces peintes : level_design/M_lac, M_lac_planches, M_pecheurs (découpe : outils/modules/decoupe_lac.js). */
   l_greve: {
-    ver: 2, tongue: true, camTop: 1700, grade: [.78, .8, '#8fa6bd', .13],
-    // le groupe digue + phare reste où il était
-    big: [],   // grands ensembles peints : [modèle, x de l'ancre, hauteur du sol]
-    plats: [],
-    walls: [],
-    lans: [],
-    chests: [],
-    camUp: [],
-    temps: [],
-    tips: [],
+    ver: 3, tongue: true, camTop: 2300, grade: [.78, .8, '#8fa6bd', .13], big: [],
+    plats: [], walls: [], chests: [[3900, 1600, 'koban'], [9250, 1700, 'pv']], camUp: [], temps: [],
+    lans: [['bois', 4040, 1600], ['bois', 9150, 1700]],
+    tips: [[1450, 0, 'Les planches s\u2019effondrent en chaîne : monte sans t\u2019arrêter']],
+    mk: [
+      { t: 'bloc', x: 1550, w: 221, h: 220, lab: 'départ', img: 'lac_roc1', sc: 0.906, ix: 176.0, iy: 14 },
+      { t: 'cede', x: 1902, w: 196, h: 360, chain: 'gr1', cd: 0.65, img: 'lac_pl1', img2: 'lac_pl1_f', sc: 0.408, ix: 287.0, iy: 4, ix2: 287.0, iy2: 4, deb: 'bois' }, { t: 'cede', x: 2202, w: 196, h: 480, chain: 'gr1', img: 'lac_pl2', img2: 'lac_pl2_f', sc: 0.355, ix: 280.0, iy: 56, ix2: 281.0, iy2: 54, deb: 'bois' }, { t: 'cede', x: 2502, w: 196, h: 600, chain: 'gr1', img: 'lac_pl3', img2: 'lac_pl3_f', sc: 0.394, ix: 284.0, iy: 2, ix2: 284.0, iy2: 1, deb: 'bois' },
+      { t: 'cede', x: 2802, w: 196, h: 720, chain: 'gr1', img: 'lac_pl1', img2: 'lac_pl1_f', sc: 0.408, ix: 287.0, iy: 4, ix2: 287.0, iy2: 4, deb: 'bois' }, { t: 'cede', x: 3102, w: 196, h: 840, chain: 'gr1', img: 'lac_pl2', img2: 'lac_pl2_f', sc: 0.355, ix: 280.0, iy: 56, ix2: 281.0, iy2: 54, deb: 'bois' },
+      { t: 'mobile', a: [3400, 1000], b: [3400, 1450], w: 260, T: 3.4, img: 'lac_barque', sc: 0.37, ix: 491.0, iy: 3 },
+      { t: 'bloc', x: 3780, w: 480, h: 1600, lab: 'linteau', only: 2, img: 'lac_linteau', sc: 0.488, ix: 519.0, iy: 9 }, { t: 'jarre', x: 3830, h: 1600 },
+      { t: 'luciole', x: 8050, h: 1800 }, { t: 'luciole', x: 8420, h: 1860 }, { t: 'luciole', x: 8790, h: 1800 },
+      { t: 'bloc', x: 9100, w: 290, h: 1700, lab: 'cache', only: 2, img: 'lac_roc2', sc: 0.624, ix: 276.5, iy: 17 }, { t: 'jarre', x: 9330, h: 1700 },
+    ],
   },
   /* La rive des torii : le grand torii dans l'eau (poutre basse, toit, saut mural entre ses piliers) · l'aiguille de rocher au petit torii, collée au grand :
      sa cime n'est qu'à la langue, depuis le toit du torii (anneau scellé sous le replat) · la passerelle sur ses deux poteaux · la cabane sur pilotis,
@@ -6563,22 +6573,49 @@ const VERT_DEF = {
   /* Le chemin des pêcheurs : le grand séchoir à poissons (trois étages, on monte de planche en planche) · les rochers et la falaise (corniches) ·
      la grotte derrière la cascade (cachée : la cascade s'efface quand on saute sur sa corniche) · le mât du cormoran, planté dans l'eau, loin de tout :
      sa plateforme ne s'atteint qu'à la langue, en deux temps (nœud de corde du mât, puis l'anneau). */
+  /* Chapitre 1 — Le chemin des pêcheurs (level_design/prompts_lac.md) : le séchoir et le mât. Épaves d'esprit en l'air, rien posé au sol.
+     1 500 – 2 700 (entre le combat 1 et la falaise) : séchoir en trois étages (210, 420, 630), lanterne au dernier.
+     4 300 – 6 200 (après le combat 2) : séchoir 230 → 460 → rocher 690 → mât du cormoran à la langue en deux temps (anneaux 1 200 et 1 650) → plateforme du mât 1 700 (jarre, coffre).
+     6 800 – 8 300 (entre les combats 3 et 4) : radeau qui dérive en l'air (600) → cache 940 en sautant au bon moment (coffre PV).
+     Pièces peintes : level_design/M_lac, M_lac_planches, M_pecheurs (découpe : outils/modules/decoupe_lac.js). */
   l_pecheurs: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.78, .8, '#8fa6bd', .13],
-    big: [],
-    plats: [], walls: [],
-    lans: [],
-    chests: [],
-    birds: [],
-    camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 2400, grade: [.78, .8, '#8fa6bd', .13], big: [],
+    plats: [], walls: [], birds: [], camUp: [], temps: [],
+    chests: [[6020, 1700, 'koban'], [8150, 940, 'pv']],
+    lans: [['bois', 2360, 630], ['bois', 5900, 1700]],
+    tips: [[5060, 690, 'Le mât : deux anneaux l’un au-dessus de l’autre (O vers le haut)'], [6850, 300, 'Le radeau dérive : saute quand il touche le bout']],
+    mk: [
+      { t: 'bloc', x: 1620, w: 221, h: 210, lab: 'séchoir 1', img: 'lac_sech1', sc: 0.641, ix: 192.5, iy: 174 },
+      { t: 'bloc', x: 1940, w: 221, h: 420, lab: 'séchoir 2', img: 'lac_sech2', sc: 0.589, ix: 197.5, iy: 182 },
+      { t: 'bloc', x: 2260, w: 221, h: 630, lab: 'séchoir 3', only: 2, img: 'lac_sech1', sc: 0.641, ix: 192.5, iy: 174 },
+      { t: 'bloc', x: 4420, w: 221, h: 230, lab: 'séchoir', img: 'lac_sech2', sc: 0.589, ix: 197.5, iy: 182 },
+      { t: 'bloc', x: 4740, w: 221, h: 460, lab: 'séchoir', img: 'lac_sech1', sc: 0.641, ix: 192.5, iy: 174 },
+      { t: 'bloc', x: 5060, w: 221, h: 690, lab: 'rocher', only: 2, img: 'lac_roc1', sc: 0.906, ix: 176.0, iy: 14 },
+      { t: 'crochet', x: 5440, h: 1200, norope: 1, img: 'lac_an1', sc: .5, ix: 97, iy: 160, rt: 0 }, { t: 'crochet', x: 5600, h: 1650, norope: 1, img: 'lac_an2', sc: .5, ix: 118, iy: 191, rt: 0 },
+      { t: 'bloc', x: 5740, w: 358, h: 1700, lab: 'mât', only: 2, img: 'lac_matp', sc: 0.703, ix: 260.5, iy: 151 }, { t: 'jarre', x: 5800, h: 1700 },
+      { t: 'bloc', x: 6800, w: 221, h: 300, lab: 'départ', img: 'lac_roc1', sc: 0.906, ix: 176.0, iy: 14 },
+      { t: 'mobile', a: [7100, 600], b: [7650, 600], w: 260, T: 5, img: 'lac_radeau', sc: 0.498, ix: 280.0, iy: 7 },
+      { t: 'bloc', x: 8020, w: 290, h: 940, lab: 'cache', only: 2, img: 'lac_cabane', sc: 0.518, ix: 321.0, iy: 273 }, { t: 'jarre', x: 8070, h: 940 },
+    ],
   },
+  /* Chapitre 1 — La rive des torii (level_design/prompts_lac.md) : le premier anneau. Épaves d'esprit en l'air, rien posé au sol.
+     2 050 – 4 060 (entre les combats 1 et 2) : rocher 250 → barque qui va et vient (500) → rocher 750 → premier anneau (langue) → linteau de torii 1 300 (jarre, coffre, lanterne).
+     8 400 – 9 900 (après le combat 3) : chaîne de trois anneaux en l'air, sans appui → cache 1 750 (coffre PV, jarre).
+     Pièces peintes : level_design/M_lac, M_lac_planches, M_pecheurs (découpe : outils/modules/decoupe_lac.js). */
   l_rive: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.78, .8, '#8fa6bd', .13],
-    big: [],
-    plats: [], walls: [],
-    lans: [],
-    chests: [],
-    camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 2400, grade: [.78, .8, '#8fa6bd', .13], big: [],
+    plats: [], walls: [], chests: [[3850, 1300, 'koban'], [9740, 1750, 'pv']], camUp: [], temps: [],
+    lans: [['bois', 3970, 1300], ['bois', 9590, 1750]],
+    tips: [[3150, 750, 'Un anneau au-dessus : vise et tire la langue (O)'], [8350, 0, 'Enchaîne les anneaux sans toucher terre']],
+    mk: [
+      { t: 'bloc', x: 2050, w: 221, h: 250, lab: 'départ', img: 'lac_roc1', sc: 0.906, ix: 176.0, iy: 14 },
+      { t: 'mobile', a: [2400, 500], b: [2850, 500], w: 260, T: 4, img: 'lac_barque', sc: 0.37, ix: 491.0, iy: 3 },
+      { t: 'bloc', x: 3150, w: 221, h: 750, lab: 'rocher', only: 2, img: 'lac_roc1', sc: 0.906, ix: 176.0, iy: 14 },
+      { t: 'crochet', x: 3540, h: 1300, norope: 1, img: 'lac_an1', sc: .5, ix: 97, iy: 160, rt: 0 },
+      { t: 'bloc', x: 3660, w: 480, h: 1300, lab: 'linteau', only: 2, img: 'lac_linteau', sc: 0.488, ix: 519.0, iy: 9 }, { t: 'jarre', x: 3720, h: 1300 },
+      { t: 'crochet', x: 8600, h: 850, norope: 1, img: 'lac_an2', sc: .5, ix: 118, iy: 191, rt: 0 }, { t: 'crochet', x: 9000, h: 1300, norope: 1, img: 'lac_an1', sc: .5, ix: 97, iy: 160, rt: 0 }, { t: 'crochet', x: 9380, h: 1750, norope: 1, img: 'lac_an2', sc: .5, ix: 118, iy: 191, rt: 0 },
+      { t: 'bloc', x: 9540, w: 290, h: 1750, lab: 'cache', only: 2, img: 'lac_roc2', sc: 0.624, ix: 276.5, iy: 17 }, { t: 'jarre', x: 9650, h: 1750 },
+    ],
   },
   /* Kits peints par chapitre (placés automatiquement entre les reliefs, rel1 : ils remplacent le second relief). Chaque lieu : un étage du milieu au saut, un point à la langue, une cache (façade ou feuillage) avec son coffre. */
   /* Prologue 1 — Les nénuphars du matin (level_design/01_nenuphars.md, v3 « parcours ») : apprendre sur l'arbre-tour (relief peint), puis le défi, dur façon Rayman :
@@ -6640,60 +6677,303 @@ const VERT_DEF = {
     chests: [[5100, 0, 'koban'], [3150, 2300, 'koban'], [8500, 2560, 'koban']],
     camUp: [], tips: [[4300, 0, 'Le lotus élastique te lance vers les îlots : une chute et tout est à refaire'], [6700, 1400, 'Rebondis d’un pieu à l’autre pour sortir de la cheminée'], [3700, 1516, 'Un anneau, là-haut… la langue (O) y collerait']],
   },
+  /* Prologue 3 — La passerelle des roseaux (level_design/03_modules_defi.md) : modules d'esprit en l'air, rien posé au sol.
+     4 700 – 7 100 (entre les combats 2 et 3) : mottes qui s'effondrent en montant → palier dans une cheminée de pieux → saut mural jusqu'au sommet (1 900, juste au-dessus des pieux).
+     8 200 – 9 900 (après le combat 3) : colonne de bulles → sommet (1 700) → lucioles vers la cache (1 950). */
   m_passerelle: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.86, .86, '#9aa890', .09], big: [],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 2500, grade: [.86, .86, '#9aa890', .09], big: [],
+    plats: [], walls: [], chests: [[6050, 1500, 'koban'], [9600, 1950, 'pv']], camUp: [], temps: [],
+    lans: [['bois', 6150, 1500], ['bois', 8960, 1700], ['bois', 9520, 1950]],
+    tips: [[4700, 0, 'Les mottes s’effondrent en chaîne : monte sans t’arrêter'], [8150, 0, 'Les bulles montent puis éclatent']],
+    mk: [
+      { t: 'bloc', x: 4500, w: 221, h: 200, lab: 'départ', vol: 1, img: 'mp_ilot1', sc: .68, ix: 176.5, iy: 47 },
+      { t: 'cede', x: 4852, w: 196, h: 350, chain: 'pa1', cd: .65, img: 'mp_ch1', img2: 'mp_ch1_f', sc: .45, ix: 254, iy: 44, ix2: 254, iy2: 44, deb: 'terre' }, { t: 'cede', x: 5152, w: 196, h: 470, chain: 'pa1', img: 'mp_ch2', img2: 'mp_ch2_f', sc: .45, ix: 256.5, iy: 45, ix2: 256.5, iy2: 44, deb: 'terre' }, { t: 'cede', x: 5452, w: 196, h: 590, chain: 'pa1', img: 'mp_ch3', img2: 'mp_ch3_f', sc: .45, ix: 252.5, iy: 47, ix2: 253.5, iy2: 48, deb: 'terre' },
+      { t: 'cede', x: 5752, w: 196, h: 710, chain: 'pa1', img: 'mp_ch1', img2: 'mp_ch1_f', sc: .45, ix: 254, iy: 44, ix2: 254, iy2: 44, deb: 'terre' }, { t: 'cede', x: 6052, w: 196, h: 830, chain: 'pa1', img: 'mp_ch2', img2: 'mp_ch2_f', sc: .45, ix: 256.5, iy: 45, ix2: 256.5, iy2: 44, deb: 'terre' },
+      { t: 'bloc', x: 6380, w: 290, h: 1000, lab: 'fond de la cheminée', only: 2, vol: 1, img: 'mp_ilot2', sc: .8, ix: 197.5, iy: 52 },
+      { t: 'mur', x: 6300, hw: 40, h0: 1400, h1: 1550, notop: 1, img: 'mp_pieu_mid', cap: 'mp_pieu_bas', capFlip: 1, foot: 'mp_pieu_bas', sc: .88 }, { t: 'mur', x: 6740, hw: 40, h0: 1050, h1: 1750, notop: 1, img: 'mp_pieu_mid', cap: 'mp_pieu_bas', capFlip: 1, foot: 'mp_pieu_bas', sc: .88 },
+      { t: 'bloc', x: 5850, w: 358, h: 1500, lab: 'sommet', only: 2, vol: 1, img: 'mp_sommet', sc: .75, ix: 284.5, iy: 120 }, { t: 'jarre', x: 5950, h: 1500 },
+      { t: 'bulle', x: 8300, h0: 40, h1: 1900, T: 1.3, v: 180, w: 150 }, { t: 'bulle', x: 8620, h0: 40, h1: 1900, T: 1.3, v: 180, w: 150, ph: .65 },
+      { t: 'bloc', x: 8820, w: 290, h: 1700, lab: 'sommet', only: 2, vol: 1, img: 'mp_ilot2', sc: .8, ix: 197.5, iy: 52 },
+      { t: 'luciole', x: 9230, h: 1960 }, { t: 'luciole', x: 9450, h: 2040 },
+      { t: 'bloc', x: 9500, w: 290, h: 1950, lab: 'cache', only: 2, vol: 1, img: 'mp_ilot2', sc: .8, ix: 197.5, iy: 52 }, { t: 'jarre', x: 9700, h: 1950 },
+    ],
   },
+  /* Prologue 4 — Les rizières inondées (level_design/03_modules_defi.md) : modules d'esprit en l'air, rien posé au sol.
+     1 050 – 3 000 (entre les combats 1 et 2) : du haut des terrasses (480), trois feuilles qui basculent vers la gauche → îlot (1 300).
+     8 600 – 9 600 puis retour vers la gauche (après le combat 3) : colonne de bulles → sommet (1 900) → lucioles au-dessus du saule → cache (2 050). */
   m_rizieres: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.86, .86, '#9aa890', .09], flt: 'brightness(.92) sepia(.1)', big: [],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 2400, grade: [.86, .86, '#9aa890', .09], flt: 'brightness(.92) sepia(.1)', big: [],
+    plats: [], walls: [], chests: [[1250, 1300, 'koban'], [7980, 2050, 'pv']], camUp: [], temps: [],
+    lans: [['bois', 1180, 1300], ['bois', 9400, 1900], ['bois', 7900, 2050]],
+    tips: [[2700, 480, 'Les feuilles basculent : saute quand la suivante se remet à plat'], [8500, 0, 'Les bulles montent puis éclatent']],
+    mk: [
+      { t: 'pivot', x: 2435, w: 429, h: 700, T: 3.4, ph: 0 }, { t: 'pivot', x: 1955, w: 429, h: 900, T: 3.4, ph: .67, v2: 1 }, { t: 'pivot', x: 1475, w: 429, h: 1100, T: 3.4, ph: .34 },   /* depuis le haut des terrasses (480), vers la gauche */
+      { t: 'bloc', x: 1050, w: 290, h: 1300, lab: 'îlot', only: 2, vol: 1, img: 'mp_ilot2', sc: .8, ix: 197.5, iy: 52 }, { t: 'jarre', x: 1120, h: 1300 },
+      { t: 'bulle', x: 8750, h0: 40, h1: 2100, T: 1.3, v: 180, w: 150 }, { t: 'bulle', x: 9070, h0: 40, h1: 2100, T: 1.3, v: 180, w: 150, ph: .65 },
+      { t: 'bloc', x: 9250, w: 358, h: 1900, lab: 'sommet', only: 2, vol: 1, img: 'mp_sommet', sc: .75, ix: 284.5, iy: 120 },
+      { t: 'luciole', x: 8950, h: 2200 }, { t: 'luciole', x: 8600, h: 2280 }, { t: 'luciole', x: 8250, h: 2220 },
+      { t: 'bloc', x: 7800, w: 290, h: 2050, lab: 'cache', only: 2, vol: 1, img: 'mp_ilot2', sc: .8, ix: 197.5, iy: 52 }, { t: 'jarre', x: 7880, h: 2050 },
+    ],
   },
+  /* Chapitre 1 — Le cimetière de barques (défi) : la course aux lanternes. Coques d'esprit en l'air, rien posé au sol.
+     5 900 – 10 100 : rocher 220 → rocher de la cloche 440 (frapper : 40 s d'appuis d'esprit) → lotus 640 → coque 840 (lanterne 1)
+     → lotus 1 040 → lotus 1 240 → coque 1 440 (lanterne 2) → radeau qui dérive (1 440) → plus haute coque 1 640 (lanterne 3, jarre).
+     Les trois lanternes allumées, les appuis d'esprit restent. */
   l_barques: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.78, .8, '#8fa6bd', .13], flt: 'brightness(.85) sepia(.12)', big: [],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 2200, grade: [.78, .8, '#8fa6bd', .13], flt: 'brightness(.85) sepia(.12)', big: [],
+    plats: [], walls: [], chests: [], camUp: [],
+    bell: [6410, 440], time: 40,
+    temps: [['lotus', 6750, 640], ['lotus', 7700, 1040], ['lotus', 8200, 1240]],   /* lotus d'esprit : les planches ofuda pendent à des cordes sans attache */
+    lans: [['bois', 7470, 840], ['bois', 8930, 1440], ['bois', 10030, 1640]],
+    tips: [[6410, 440, 'Frappe la cloche : des appuis d’esprit apparaissent, rallume les lanternes avant qu’ils s’effacent !']],
+    mk: [
+      { t: 'bloc', x: 5900, w: 220, h: 220, lab: 'départ', only: 2, img: 'lac_roc1', sc: .9, ix: 176, iy: 14 },
+      { t: 'bloc', x: 6200, w: 418, h: 440, lab: 'cloche', only: 2, img: 'lac_roc2', sc: .9, ix: 276.5, iy: 17 },
+      { t: 'bloc', x: 7200, w: 351, h: 840, lab: 'coque', only: 2, img: 'lac_barque', sc: .5, ix: 491, iy: 3 },
+      { t: 'bloc', x: 8650, w: 351, h: 1440, lab: 'coque', only: 2, img: 'lac_barque', sc: .5, ix: 491, iy: 3 },
+      { t: 'mobile', a: [9080, 1440], b: [9420, 1440], w: 260, T: 4.5, img: 'lac_radeau', sc: 0.498, ix: 280.0, iy: 7 },
+      { t: 'bloc', x: 9750, w: 351, h: 1640, lab: 'haute coque', only: 2, img: 'lac_barque', sc: .5, ix: 491, iy: 3 }, { t: 'jarre', x: 9820, h: 1640 },
+    ],
   },
+  /* Chapitre 1 — Les cabanes sur pilotis (level_design/prompts_lac.md) : la route des toits. Toits d'esprit en l'air, rien de neuf posé au sol.
+     4 000 – 5 560 (après le combat 2) : toit 250 → toit 480 → passerelle qui cède (480) → toit 700 → sommet de la tour de guet 1 000 (jarre, lanterne ; coffre de la tour).
+     6 750 – 8 420 (entre les combats 3 et 4) : toit 220 → toit 450 → passerelle qui cède (deux planches) → toit 450 → grenier caché 780 (coffre PV).
+     Pièces peintes : level_design/M_lac, M_lac_planches, M_pecheurs (découpe : outils/modules/decoupe_lac.js). */
   l_pilotis: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.78, .8, '#8fa6bd', .13], flt: 'brightness(.92) sepia(.1)', rel1: true, relAt: [2015],
+    ver: 2, tongue: true, camTop: 1900, grade: [.78, .8, '#8fa6bd', .13], flt: 'brightness(.92) sepia(.1)', rel1: true, relAt: [2015],
     big: [['tour_a',  5346,  0,  'ofuda_b']],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    plats: [], walls: [], camUp: [], temps: [],
+    chests: [[8260, 780, 'pv']],
+    lans: [['bois', 5200, 1000], ['bois', 8140, 780]],
+    tips: [[4450, 480, 'La passerelle cède sous le poids : ne t’arrête pas']],
+    mk: [
+      { t: 'bloc', x: 4000, w: 221, h: 220, lab: 'toit', img: 'lac_pl1', sc: 0.46, ix: 287.0, iy: 4 },
+      { t: 'bloc', x: 4310, w: 221, h: 480, lab: 'toit', img: 'lac_pl3', sc: 0.444, ix: 284.0, iy: 2 },
+      { t: 'cede', x: 4590, w: 196, h: 480, chain: 'pi1', cd: 0.65, img: 'lac_pl2', img2: 'lac_pl2_f', sc: 0.355, ix: 280.0, iy: 56, ix2: 281.0, iy2: 54, deb: 'bois' },
+      { t: 'bloc', x: 4850, w: 221, h: 700, lab: 'toit', only: 2, img: 'lac_pl1', sc: 0.46, ix: 287.0, iy: 4 },
+      { t: 'jarre', x: 5420, h: 1000 },
+      { t: 'bloc', x: 6750, w: 221, h: 220, lab: 'toit', img: 'lac_pl3', sc: 0.444, ix: 284.0, iy: 2 },
+      { t: 'bloc', x: 7060, w: 221, h: 450, lab: 'toit', img: 'lac_pl1', sc: 0.46, ix: 287.0, iy: 4 },
+      { t: 'cede', x: 7340, w: 196, h: 450, chain: 'pi2', cd: 0.65, img: 'lac_pl2', img2: 'lac_pl2_f', sc: 0.355, ix: 280.0, iy: 56, ix2: 281.0, iy2: 54, deb: 'bois' }, { t: 'cede', x: 7580, w: 196, h: 450, chain: 'pi2', img: 'lac_pl3', img2: 'lac_pl3_f', sc: 0.394, ix: 284.0, iy: 2, ix2: 284.0, iy2: 1, deb: 'bois' },
+      { t: 'bloc', x: 7820, w: 221, h: 450, lab: 'toit', img: 'lac_pl1', sc: 0.46, ix: 287.0, iy: 4 },
+      { t: 'bloc', x: 8090, w: 290, h: 780, lab: 'grenier', only: 2, img: 'lac_cabane', sc: 0.518, ix: 321.0, iy: 273 },
+    ],
   },
+  /* Chapitre 1 — La digue des tempêtes (level_design/prompts_lac.md) : la digue qui s'effondre. Blocs d'esprit en l'air, rien posé au sol (la balise peinte gv_balise sort de l'eau : écartée).
+     1 950 – 3 180 (après le combat 1) : bloc 220 → trois blocs de digue qui cèdent (420, 460, 500) → bloc 700 (coffre, lanterne).
+     4 400 – 5 920 (entre les combats 2 et 3) : rocher 230 → 460 → 690 → anneau de la balise (langue, 1 250) → haut de la balise 1 290, la cache (coffre PV, lanterne).
+     7 400 – 8 990 (après le combat 3) : bloc 220 → barque qui va et vient (450) → bloc détaché en mer 640 (jarre).
+     Pièces peintes : level_design/M_digue (blocs de digue, versions fendues, haut de la balise à cloche et lanterne, bloc long) ; découpe outils/modules/decoupe_lac.js. */
   l_digue: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.78, .8, '#8fa6bd', .13], flt: 'brightness(.78) saturate(.82)', big: [],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 2000, grade: [.78, .8, '#8fa6bd', .13], flt: 'brightness(.78) saturate(.82)', big: [],
+    plats: [], walls: [], camUp: [], temps: [],
+    chests: [[3110, 700, 'koban'], [5830, 1290, 'pv']],
+    lans: [['bois', 3000, 700], ['bois', 8760, 640]],   /* la balise a sa lanterne peinte */
+    tips: [[2050, 220, 'La digue s’effondre : ne t’arrête pas'], [5140, 690, 'L’anneau de la balise : tire la langue (O)']],
+    mk: [
+      { t: 'bloc', x: 1950, w: 221, h: 220, lab: 'digue', img: 'lac_dgA', sc: .635, ix: 198, iy: 13 },
+      { t: 'cede', x: 2230, w: 196, h: 420, chain: 'dg1', cd: 0.65, img: 'lac_dgA', img2: 'lac_dgA_f', sc: .563, ix: 198, iy: 13, ix2: 197.5, iy2: 13, deb: 'pierre' }, { t: 'cede', x: 2470, w: 196, h: 460, chain: 'dg1', img: 'lac_dgB', img2: 'lac_dgB_f', sc: .726, ix: 156, iy: 12, ix2: 156, iy2: 13, deb: 'pierre' }, { t: 'cede', x: 2710, w: 196, h: 500, chain: 'dg1', img: 'lac_dgA', img2: 'lac_dgA_f', sc: .563, ix: 198, iy: 13, ix2: 197.5, iy2: 13, deb: 'pierre' },
+      { t: 'bloc', x: 2960, w: 221, h: 700, lab: 'digue', only: 2, img: 'lac_dgA', sc: .635, ix: 198, iy: 13 },
+      { t: 'bloc', x: 4500, w: 221, h: 230, lab: 'rocher', img: 'lac_roc1', sc: 0.906, ix: 176.0, iy: 14 },
+      { t: 'bloc', x: 4820, w: 221, h: 460, lab: 'rocher', img: 'lac_roc1', sc: 0.906, ix: 176.0, iy: 14 },
+      { t: 'bloc', x: 5140, w: 221, h: 690, lab: 'rocher', only: 2, img: 'lac_roc1', sc: 0.906, ix: 176.0, iy: 14 },
+      { t: 'crochet', x: 5500, h: 1250, norope: 1, img: 'lac_an1', sc: .5, ix: 97, iy: 160, rt: 0 },
+      { t: 'bloc', x: 5620, w: 290, h: 1290, lab: 'balise', only: 2, img: 'lac_balise', sc: .83, ix: 215, iy: 212 },
+      { t: 'bloc', x: 7400, w: 221, h: 220, lab: 'digue', img: 'lac_dgA', sc: .635, ix: 198, iy: 13 },
+      { t: 'mobile', a: [7700, 450], b: [8300, 450], w: 260, T: 5, img: 'lac_barque', sc: 0.37, ix: 491.0, iy: 3 },
+      { t: 'bloc', x: 8700, w: 290, h: 640, lab: 'en mer', only: 2, img: 'lac_dgL', sc: .62, ix: 263.5, iy: 62 }, { t: 'jarre', x: 8850, h: 640 },
+    ],
   },
+  /* Chapitre 1 — Le phare de pierre (level_design/prompts_lac.md) : l'ascension du phare, en 4 paliers. Pièces d'esprit en l'air, rien posé au sol.
+     2 750 – 2 970 : échafaudage 420 ; la tour de pierre peinte (relief, 3 139 – 3 769) : corniches 540 → 1 521 ;
+     3 850 – 4 660 : barque qui va et vient au-dessus du vide (1 700) ; 4 750 : anneau (langue, 2 150) → sommet 2 150, chambre de la lanterne (coffre PV, jarre, lanterne).
+     5 460 – 5 930 : le seuil du gouffre (2 150), seule sortie vers le gouffre (upExit sur le nœud : pas de sortie au bout du lieu).
+     Pièces peintes : level_design/M_phare (découpe outils/modules/decoupe_lac.js). */
   l_phare: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.78, .8, '#8fa6bd', .13], flt: 'brightness(.62) saturate(.78)', big: [],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 2600, grade: [.78, .8, '#8fa6bd', .13], flt: 'brightness(.62) saturate(.78)', big: [],
+    plats: [], walls: [], camUp: [], temps: [],
+    chests: [[4960, 2150, 'pv']],
+    lans: [['bois', 2900, 420]],   /* la chambre a sa grande lanterne peinte */
+    tips: [[3500, 1521, 'La barque passe au-dessus du vide : saute quand elle arrive'], [4400, 1700, 'L’anneau du sommet : tire la langue (O)'], [5550, 2150, 'Le seuil du gouffre : entre dans le tourbillon']],
+    mk: [
+      { t: 'bloc', x: 2750, w: 221, h: 420, lab: 'échafaudage', img: 'lac_echaf', sc: .465, ix: 277.5, iy: 77 },
+      { t: 'mobile', a: [3850, 1700], b: [4400, 1700], w: 260, T: 5, img: 'lac_barque', sc: 0.37, ix: 491.0, iy: 3 },
+      { t: 'crochet', x: 4750, h: 2150, norope: 1, img: 'lac_anP', sc: .5, ix: 147, iy: 137, rt: 0 },
+      { t: 'bloc', x: 4880, w: 499, h: 2150, lab: 'sommet', only: 2, img: 'lac_ch', sc: .9, ix: 323, iy: 264 }, { t: 'jarre', x: 5080, h: 2150 },
+      { t: 'bloc', x: 5460, w: 468, h: 2150, lab: 'seuil', only: 2, img: 'lac_seuil', sc: 1, ix: 290, iy: 365 }, { t: 'sortie', x: 5694, h: 2150, to: 'l_gouffre', lab: 'le gouffre', hid: 1 },
+    ],
   },
+  /* Chapitre 2 — Les jeunes pousses (level_design/prompts_bambou.md) : les bambous en escalier. Fagots d'esprit en l'air, rien posé au sol (les pièces peintes tiges / nid / cime sortent du sol : écartées).
+     1 500 – 3 220 (après le combat 1) : fagots 220 → 440 → 660 → 880 → 1 100 → haut bambou 1 320 (jarre, lanterne). Le grand arbre peint (3 489 – 4 329) reste à grimper tel quel.
+     4 700 – 6 340 (entre les combats 2 et 3) : fagots 230 → 460 → 690 → 920 (lanterne) → anneau (langue, 1 350) → nid 1 350, la cache (coffre PV).
+     Pièces peintes : level_design/M_pousses (découpe outils/modules/decoupe_lac.js → assets/gv_bam_*). */
   b_pousses: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.86, .86, '#9ab090', .09], big: [],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 2000, grade: [.86, .86, '#9ab090', .09], big: [],
+    plats: [], walls: [], camUp: [], temps: [],
+    chests: [[6290, 1350, 'pv']],   /* sur le coffre peint du nid */
+    lans: [['bois', 3170, 1320], ['bois', 5750, 920]],
+    tips: [[1500, 220, 'Les fagots montent en escalier : saute de l’un à l’autre'], [5600, 920, 'Un anneau dans les bambous : tire la langue (O)']],
+    mk: [
+      { t: 'bloc', x: 1500, w: 221, h: 220, lab: 'fagot', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 1800, w: 265, h: 440, lab: 'fagot', img: 'bam_f2', sc: .5, ix: 285, iy: 25 },
+      { t: 'bloc', x: 2100, w: 221, h: 660, lab: 'fagot', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 2400, w: 265, h: 880, lab: 'fagot', img: 'bam_f2', sc: .5, ix: 285, iy: 25 },
+      { t: 'bloc', x: 2700, w: 221, h: 1100, lab: 'fagot', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 3000, w: 221, h: 1320, lab: 'haut bambou', only: 2, img: 'bam_haut', sc: .514, ix: 229, iy: 20 },
+      { t: 'jarre', x: 3100, h: 1320 },
+      { t: 'bloc', x: 4700, w: 221, h: 230, lab: 'fagot', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 5000, w: 265, h: 460, lab: 'fagot', img: 'bam_f2', sc: .5, ix: 285, iy: 25 },
+      { t: 'bloc', x: 5300, w: 221, h: 690, lab: 'fagot', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 5600, w: 265, h: 920, lab: 'fagot', only: 2, img: 'bam_f2', sc: .5, ix: 285, iy: 25 },
+      { t: 'crochet', x: 5950, h: 1350, norope: 1, img: 'bam_an', sc: .5, ix: 92, iy: 198, rt: 0 },
+      { t: 'bloc', x: 6050, w: 360, h: 1350, lab: 'nid', only: 2, img: 'bam_nid', sc: .5, ix: 368, iy: 288 },
+    ],
   },
+  /* Chapitre 2 — La lisière (level_design/prompts_bambou.md) : la souche géante, carrefour à 3 sorties (2 632, 7 896, 13 160). Souches d'esprit en l'air, rien posé au sol.
+     3 100 – 3 920 : souches 230 → 460 → 690 (coffre, lanterne). La tour de souches peinte du lieu (5 065 – 5 715, jusqu'à 1 583) reste à grimper telle quelle.
+     8 500 – 10 140 : souches à champignons 220 → 440 → 660 → 880 (lanterne) → anneau (langue, 1 300) → haut de la souche creuse 1 300, la cache (coffre PV, jarre).
+     Le fond bamb2 s'arrête net au-dessus de camTop ≈ 850 (bande pâle) : caméra bloquée à 850, la cache à 1 300 reste à l'écran. Fond à repeindre plus haut pour monter plus.
+     Pièces peintes : level_design/M_lisiere (découpe outils/modules/decoupe_lac.js → assets/gv_bam_s1, s2, creuse ; gv_bam_lant pour le retour Langue II). */
   b_lisiere: {
-    ver: 1, tongue: true, camTop: 790, grade: [.86, .86, '#9ab090', .09], big: [],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 850, grade: [.86, .86, '#9ab090', .09], big: [],
+    plats: [], walls: [], camUp: [], temps: [],
+    chests: [[3850, 690, 'koban'], [10058, 1300, 'pv']]   /* dans la souche creuse, sur le coffre peint */,
+    lans: [['bois', 3760, 690], ['bois', 9550, 880]],
+    tips: [[8500, 220, 'Les souches montent vers la grande souche creuse'], [9400, 880, 'Un anneau au-dessus : tire la langue (O)']],
+    mk: [
+      { t: 'bloc', x: 3100, w: 221, h: 230, lab: 'souche', img: 'bam_s1', sc: 1, ix: 154.5, iy: 20 },
+      { t: 'bloc', x: 3400, w: 280, h: 460, lab: 'souche', img: 'bam_s2', sc: .65, ix: 280, iy: 30 },
+      { t: 'bloc', x: 3700, w: 221, h: 690, lab: 'souche', only: 2, img: 'bam_s1', sc: 1, ix: 154.5, iy: 20 },
+      { t: 'bloc', x: 8500, w: 221, h: 220, lab: 'souche', img: 'bam_s1', sc: 1, ix: 154.5, iy: 20 },
+      { t: 'bloc', x: 8800, w: 280, h: 440, lab: 'souche', img: 'bam_s2', sc: .65, ix: 280, iy: 30 },
+      { t: 'bloc', x: 9100, w: 221, h: 660, lab: 'souche', img: 'bam_s1', sc: 1, ix: 154.5, iy: 20 },
+      { t: 'bloc', x: 9400, w: 280, h: 880, lab: 'souche', only: 2, img: 'bam_s2', sc: .65, ix: 280, iy: 30 },
+      { t: 'crochet', x: 9750, h: 1300, norope: 1, img: 'bam_an', sc: .5, ix: 92, iy: 198, rt: 0 },
+      { t: 'bloc', x: 9850, w: 400, h: 1300, lab: 'souche creuse', only: 2, img: 'bam_creuse', sc: .65, ix: 369.5, iy: 128 }, { t: 'jarre', x: 9900, h: 1300 },
+    ],
   },
+  /* Chapitre 2 — Le chemin des coupeurs (level_design/prompts_bambou.md, planche 3) : les nacelles des coupeurs. Rien posé au sol (la tour à poulie peinte, posée au sol, est retirée).
+     La tour de bambou peinte du lieu (2 814 – 3 575, jusqu'à 1 512) reste à grimper telle quelle.
+     4 300 – 6 365 (entre les combats 2 et 3) : fagots 230 → 460 → deux nacelles liées (700, l'une descend quand l'autre monte) → 1 000 → passerelle 1 200 (coffre, lanterne).
+     7 000 – 9 221 (entre les combats 3 et 4) : fagots 230 → 460 → 690 → passerelle 900 (lanterne). La nacelle haute (1 420, jarre) est hors d'atteinte :
+     couper au sabre la corde nouée à la passerelle lâche le contrepoids dans la nacelle, qui descend à 1 020 ; l'autre monte à 1 300 → fagots empilés 1 350, la cache (coffre PV).
+     Pièces peintes : level_design/M_coupeurs (découpe outils/modules/decoupe_lac.js → assets/gv_bam_nac1/2, poulie, sac, passer, empil). */
   b_coupeurs: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.86, .86, '#9ab090', .09], rel1: true, relAt: [2368],
-    big: [['poulie',  6712,  0,  'koban']],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 1700, grade: [.86, .86, '#9ab090', .09], rel1: true, relAt: [2368],
+    big: [], plats: [], walls: [], camUp: [], temps: [],
+    chests: [[6320, 1200, 'koban'], [9116, 1238, 'pv', 140]],   /* le coffre PV dans la niche peinte des fagots empilés : il s'ouvre depuis le dessus */
+    lans: [['bois', 6140, 1200], ['bois', 7950, 900]],
+    tips: [[4600, 460, 'Deux nacelles liées : quand l’une descend, l’autre monte'], [7900, 900, 'La nacelle est trop haute : coupe la corde du contrepoids (sabre)']],
+    mk: [
+      { t: 'bloc', x: 4300, w: 221, h: 230, lab: 'fagot', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 4600, w: 265, h: 460, lab: 'fagot', img: 'bam_f2', sc: .5, ix: 285, iy: 25 },
+      { t: 'paire', k: 'poulie', a: [4950, 700, 200], b: [5400, 700, 200], d: 250, img: 'bam_nac1', sc: .6, ix: 222, iy: 275, kx: 228, ky: 18, pimg: 'bam_poulie', psc: .6, pix: 122, piy: 290, prl: [20, 225, 290], img2: 'bam_nac2', pul: [5275, 1250] },
+      { t: 'bloc', x: 5800, w: 221, h: 1000, lab: 'fagot', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 6100, w: 330, h: 1200, lab: 'passerelle', only: 2, img: 'bam_passer', sc: .5, ix: 369, iy: 49 },
+      { t: 'bloc', x: 7000, w: 221, h: 230, lab: 'fagot', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 7300, w: 265, h: 460, lab: 'fagot', img: 'bam_f2', sc: .5, ix: 285, iy: 25 },
+      { t: 'bloc', x: 7600, w: 221, h: 690, lab: 'fagot', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 7900, w: 330, h: 900, lab: 'passerelle', only: 2, img: 'bam_passer', sc: .5, ix: 369, iy: 49 },
+      { t: 'paire', k: 'poulie', a: [8650, 900, 200], b: [8300, 1420, 200], d: 400, img: 'bam_nac1', sc: .6, ix: 222, iy: 275, kx: 228, ky: 18, pimg: 'bam_poulie', psc: .6, pix: 122, piy: 290, prl: [20, 225, 290], img2: 'bam_nac2', pul: [8575, 1700],
+        lest: [8350, 1620], cut: [8213, 905], limg: 'bam_sac', lsc: .55, lix: 108, liy: 238 },
+      { t: 'jarre', x: 8455, h: 1420, nac: 1 },
+      { t: 'bloc', x: 9000, w: 230, h: 1350, lab: 'fagots empilés', only: 2, img: 'bam_empil', sc: .6, ix: 252.5, iy: 14 },
+    ],
   },
+  /* Chapitre 2 — Le hameau (level_design/prompts_bambou.md, planche 4) : les toits du hameau, lieu calme (pas de combat). Appuis d'esprit en l'air, rien posé au sol.
+     La tour de bambou peinte du lieu (4 164 – 4 934, jusqu'à 1 520) reste à grimper telle quelle. Fond : bande pâle au-dessus de ~1 200 de caméra → camTop 1 150.
+     1 300 – 3 090 : toit 240 → séchoir 480 → toit 720 → séchoir 960 (lanterne) → grenier haut 1 200, la cache (coffre PV), jusqu'à 3 160.
+     5 400 – 7 121 : toit 240 → séchoir 480 → toit 720 (coffre) → séchoir 960 (lanterne) → faîtage le plus haut 1 200 (jarre). Sortie au sol 7 896 laissée libre.
+     Pièces provisoires (coupeurs et lac) en attendant la planche du hameau. Retour Héron (corniche sur le relief haut) : plus tard. */
   b_hameau: {
-    ver: 1, tongue: true, camTop: 790, grade: [.86, .86, '#9ab090', .09], big: [],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 1150, grade: [.86, .86, '#9ab090', .09], big: [],
+    plats: [], walls: [], camUp: [], temps: [],
+    chests: [[3003, 1200, 'pv'], [6400, 720, 'koban']],   /* le coffre PV sur le coffre peint du grenier */
+    lans: [['bois', 2500, 960], ['bois', 6600, 960]],
+    tips: [[1300, 240, 'Les toits du hameau montent jusqu’au grenier'], [5400, 240, 'Tout en haut, le faîtage : une jarre y est restée']],
+    mk: [
+      { t: 'bloc', x: 1300, w: 290, h: 240, lab: 'toit', img: 'bam_chaume', sc: .65, ix: 268.5, iy: 22 },
+      { t: 'bloc', x: 1700, w: 255, h: 480, lab: 'séchoir', img: 'bam_sech', sc: .6, ix: 245, iy: 62 },
+      { t: 'bloc', x: 2050, w: 285, h: 720, lab: 'toit', img: 'bam_bard', sc: .65, ix: 258.5, iy: 9 },
+      { t: 'bloc', x: 2450, w: 250, h: 960, lab: 'séchoir', img: 'bam_kaki', sc: .6, ix: 249, iy: 20, only: 2 },
+      { t: 'bloc', x: 2800, w: 360, h: 1200, lab: 'grenier', only: 2, img: 'bam_gren', sc: .8, ix: 249, iy: 282 },
+      { t: 'bloc', x: 5400, w: 285, h: 240, lab: 'toit', img: 'bam_bard', sc: .65, ix: 258.5, iy: 9 },
+      { t: 'bloc', x: 5800, w: 250, h: 480, lab: 'séchoir', img: 'bam_kaki', sc: .6, ix: 249, iy: 20 },
+      { t: 'bloc', x: 6150, w: 290, h: 720, lab: 'toit', img: 'bam_chaume', sc: .65, ix: 268.5, iy: 22 },
+      { t: 'bloc', x: 6550, w: 255, h: 960, lab: 'séchoir', img: 'bam_sech', sc: .6, ix: 245, iy: 62, only: 2 },
+      { t: 'bloc', x: 6900, w: 210, h: 1200, lab: 'faîtage', only: 2, img: 'bam_faite', sc: .6, ix: 247.5, iy: 55 }, { t: 'jarre', x: 7010, h: 1200 },
+    ],
   },
+  /* Chapitre 2 — Le pont de bambou (level_design/prompts_bambou.md, planche 5) : PARCOURS du ravin, entre les soins (5 264) et le combat 3 (6 948).
+     Le ravin est peint dans le sol de ce lieu (assets/w_bamb3_sol_pont.webp, morceau x 4 900 – 7 250 repeint) : vide de 5 585 à 6 575, chute = retour au dernier appui.
+     5 400 – 7 630 : pont de cordes 150 → mât 380 (coffre) → nacelle à câble 200 (va-et-vient 6 060 ↔ 6 600, câble à 386 entre les mâts) → mât 380 (lanterne) → mât 620 → le mât le plus haut 860 (jarre).
+     Pièces peintes : level_design/M_pont (découpe outils/modules/decoupe_lac.js → assets/gv_bam_pontc, mat1, mat2, cab, mhaut). Pas encore : pont qui ondule, mâts qui tanguent, cache dans la paroi. */
   b_pont: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.86, .86, '#9ab090', .09], big: [],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 1700, grade: [.86, .86, '#9ab090', .09], big: [],
+    plats: [], walls: [], camUp: [], temps: [],
+    chests: [[5960, 380, 'koban']],
+    lans: [['bois', 6830, 380]],
+    tips: [[5400, 150, 'Le ravin : pont de cordes, mâts et nacelle à câble'], [5850, 380, 'Attends la nacelle, puis descends dedans']],
+    mk: [
+      { t: 'vide', x0: 5585, x1: 6575, peint: 1 },   /* le ravin peint (sol w_bamb3_sol_pont, lèvres vers 5 564 et 6 592) */
+      { t: 'bloc', x: 5400, w: 320, h: 150, lab: 'pont de cordes', img: 'bam_pontc', sc: .5, ix: 385, iy: 140 },
+      { t: 'bloc', x: 5850, w: 190, h: 380, lab: 'mât', only: 2, img: 'bam_mat1', sc: .7, ix: 148, iy: 15 },
+      { t: 'mobile', a: [6060, 200], b: [6600, 200], w: 190, T: 5, img: 'bam_cab', sc: .6, ix: 204, iy: 315, cable: [6040, 6800, 386] },   /* nacelle à câble : ses roues roulent sur le câble tendu entre les deux mâts */
+      { t: 'bloc', x: 6800, w: 190, h: 380, lab: 'mât', img: 'bam_mat1', sc: .7, ix: 148, iy: 15 },
+      { t: 'bloc', x: 7100, w: 135, h: 620, lab: 'mât', img: 'bam_mat2', sc: 1, ix: 90, iy: 10 },
+      { t: 'bloc', x: 7400, w: 230, h: 860, lab: 'le mât le plus haut', only: 2, img: 'bam_mhaut', sc: .45, ix: 274, iy: 57 }, { t: 'jarre', x: 7450, h: 860 },
+    ],
   },
+  /* Chapitre 2 — Le sentier des jizo (level_design/prompts_bambou.md, planche 6, peinte : M_jizo) : les jizo en gradins, lieu calme (pas de combat). Socles de pierre tenus par leur ofuda, rien posé au sol.
+     La tour peinte du lieu (4 965 – 5 805, jusqu'à 1 535) reste à grimper telle quelle. Fond bamb2 : camTop 1 150 (comme le hameau).
+     900 – 1 890 : socles 240 → 480 (lanterne) → 720 (coffre).
+     8 400 – 10 427 : socles 240 → 480 → 720 → 960 (lanterne) → la terrasse du grand jizo 1 200, le coffre PV au pied du petit sanctuaire (le coffre peint de la niche est effacé : trop petit pour le coffre du jeu) → son chapeau de pierre 1 564 (jarre).
+     Le chapeau est un appui sans image (nodraw) : il est peint sur la pièce de la terrasse. Retour Langue II : plus tard. */
   b_sentier: {
-    ver: 1, tongue: true, camTop: 790, grade: [.86, .86, '#9ab090', .09], big: [],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 3, tongue: true, camTop: 1150, grade: [.86, .86, '#9ab090', .09], big: [],
+    plats: [], walls: [], camUp: [], temps: [],
+    chests: [[1790, 720, 'koban'], [10060, 1200, 'pv']],
+    lans: [['bois', 1300, 480], ['bois', 9560, 960]],
+    tips: [[8400, 240, 'Les socles des jizo montent vers le grand jizo'], [9850, 1200, 'Un coffre au pied du petit sanctuaire… et une jarre sur le chapeau']],
+    mk: [
+      { t: 'bloc', x: 900, h: 240, w: 263, lab: 'socle', img: 'bam_j1', sc: .85, ix: 166, iy: 83 },
+      { t: 'bloc', x: 1250, h: 480, w: 320, lab: 'socle', img: 'bam_j2', sc: .72, ix: 239, iy: 101 },
+      { t: 'bloc', x: 1580, h: 720, only: 2, w: 310, lab: 'socle', img: 'bam_j3', sc: .72, ix: 230, iy: 172 },
+      { t: 'bloc', x: 8400, h: 240, w: 263, lab: 'socle', img: 'bam_j1', sc: .85, ix: 166, iy: 83 },
+      { t: 'bloc', x: 8750, h: 480, w: 320, lab: 'socle', img: 'bam_j2', sc: .72, ix: 239, iy: 101 },
+      { t: 'bloc', x: 9150, h: 720, w: 310, lab: 'socle', img: 'bam_j3', sc: .72, ix: 230, iy: 172 },
+      { t: 'bloc', x: 9480, h: 960, only: 2, w: 320, lab: 'socle', img: 'bam_j2', sc: .72, ix: 239, iy: 101 },
+      { t: 'bloc', x: 9850, w: 577, h: 1200, lab: 'le grand jizo', only: 2, img: 'bam_jg', sc: .7, ix: 427, iy: 530 },
+      { t: 'bloc', x: 10026, w: 400, h: 1564, lab: 'chapeau du grand jizo', only: 2, nodraw: 1 }, { t: 'jarre', x: 10226, h: 1564 },
+    ],
   },
+  /* Chapitre 2 — La forêt sous la pluie (level_design/prompts_bambou.md, planche 7) : les bambous qui ploient. Rien posé au sol (la tour à poulie peinte, posée au sol, est retirée).
+     La tour peinte du lieu (3 593 – 4 364, jusqu'à 1 520) reste à grimper telle quelle.
+     Bambous couchés par la pluie (cede) : ils ploient sous Kaeru (~0,5 s) puis se relèvent 3 s après qu'il est parti.
+     4 500 – 6 365 (entre les combats 2 et 3) : ployés 230 → 460 → 690 → appui 920 (lanterne) → ployé 1 150 → passerelle 1 380 (coffre).
+     7 000 – 8 910 (entre les combats 3 et 4) : ployés 230 → 460 → 690 → appui 920 (lanterne) → ployé 1 150 → la cabane à poulie suspendue 1 400 (la cache, coffre PV) → son faîte 1 650 (jarre).
+     Pièces provisoires (fagots, passerelle, grenier, faîtage) en attendant la planche 7. */
   b_pluie: {
-    ver: 1, tongue: true, camTop: 1700, grade: [.86, .86, '#9ab090', .09], flt: 'brightness(.78) saturate(.82)', rel1: true, relAt: [3158],
-    big: [['poulie',  7206,  0,  'pv']],
-    plats: [], walls: [], lans: [], chests: [], camUp: [], temps: [], tips: [],
+    ver: 2, tongue: true, camTop: 1700, grade: [.86, .86, '#9ab090', .09], flt: 'brightness(.78) saturate(.82)', rel1: true, relAt: [3158],
+    big: [], plats: [], walls: [], camUp: [], temps: [],
+    chests: [[6230, 1380, 'koban'], [8730, 1400, 'pv']],
+    lans: [['bois', 5450, 920], ['bois', 7950, 920]],
+    tips: [[4500, 230, 'Les bambous ploient sous la pluie : ne t’y attarde pas'], [8250, 1150, 'La cabane à poulie… et une jarre sur son faîte']],
+    mk: [
+      { t: 'cede', x: 4500, w: 221, h: 230, lab: 'bambou ployé', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'cede', x: 4800, w: 221, h: 460, lab: 'bambou ployé', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'cede', x: 5100, w: 221, h: 690, lab: 'bambou ployé', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 5400, w: 265, h: 920, lab: 'appui', img: 'bam_f2', sc: .5, ix: 285, iy: 25 },
+      { t: 'cede', x: 5780, w: 221, h: 1150, lab: 'bambou ployé', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 6100, w: 330, h: 1380, lab: 'passerelle', only: 2, img: 'bam_passer', sc: .5, ix: 369, iy: 49 },
+      { t: 'cede', x: 7000, w: 221, h: 230, lab: 'bambou ployé', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'cede', x: 7300, w: 221, h: 460, lab: 'bambou ployé', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'cede', x: 7600, w: 221, h: 690, lab: 'bambou ployé', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 7900, w: 265, h: 920, lab: 'appui', img: 'bam_f2', sc: .5, ix: 285, iy: 25 },
+      { t: 'cede', x: 8250, w: 221, h: 1150, lab: 'bambou ployé', img: 'bam_f1', sc: .7, ix: 172.5, iy: 20 },
+      { t: 'bloc', x: 8550, w: 360, h: 1400, lab: 'cabane à poulie', only: 2, img: 'bam_gren', sc: .8, ix: 249, iy: 282 },
+      { t: 'bloc', x: 8625, w: 210, h: 1650, lab: 'faîte', only: 2, img: 'bam_faite', sc: .6, ix: 247.5, iy: 55 }, { t: 'jarre', x: 8730, h: 1650 },
+    ],
   },
   b_tombes: {
     ver: 1, tongue: true, camTop: 1700, grade: [.86, .86, '#9ab090', .09], flt: 'brightness(.92) sepia(.1)', big: [],
@@ -6911,6 +7191,23 @@ VERT_DEF.l_maquette = {
     { t: 'brume', x0: 9550, x1: 9950, h0: 300, h1: 900, need: 'cloche' }, { t: 'bloc', x: 9630, w: 240, h: 500, lab: 'cachée' },
   ],
 };
+/* Atelier des défis (level_design/03_modules_defi.md) : modules 5, 3, 2, 1 en maquette grise. */
+VERT_DEF.l_defis = {
+  camTop: 2700, plats: [], walls: [], lans: [], temps: [], hooks: [],
+  tips: [[700, 0, 'Mottes en chaîne : monte avant qu’elles tombent'], [5150, 0, 'Bulles : elles montent puis éclatent']],
+  mk: [
+    { t: 'bloc', x: 920, w: 221, h: 200, lab: 'départ', vol: 1, img: 'mp_ilot1', sc: .68, ix: 176.5, iy: 47 },
+    { t: 'cede', x: 1272, w: 196, h: 350, chain: 'c1', cd: .65, img: 'mp_ch1', img2: 'mp_ch1_f', sc: .45, ix: 254, iy: 44, ix2: 254, iy2: 44, deb: 'terre' }, { t: 'cede', x: 1572, w: 196, h: 470, chain: 'c1', img: 'mp_ch2', img2: 'mp_ch2_f', sc: .45, ix: 256.5, iy: 45, ix2: 256.5, iy2: 44, deb: 'terre' }, { t: 'cede', x: 1872, w: 196, h: 590, chain: 'c1', img: 'mp_ch3', img2: 'mp_ch3_f', sc: .45, ix: 252.5, iy: 47, ix2: 253.5, iy2: 48, deb: 'terre' },
+    { t: 'cede', x: 2172, w: 196, h: 710, chain: 'c1', img: 'mp_ch1', img2: 'mp_ch1_f', sc: .45, ix: 254, iy: 44, ix2: 254, iy2: 44, deb: 'terre' }, { t: 'cede', x: 2472, w: 196, h: 830, chain: 'c1', img: 'mp_ch2', img2: 'mp_ch2_f', sc: .45, ix: 256.5, iy: 45, ix2: 256.5, iy2: 44, deb: 'terre' }, { t: 'cede', x: 2772, w: 196, h: 950, chain: 'c1', img: 'mp_ch3', img2: 'mp_ch3_f', sc: .45, ix: 252.5, iy: 47, ix2: 253.5, iy2: 48, deb: 'terre' },
+    { t: 'bloc', x: 3020, w: 290, h: 1050, lab: 'palier', only: 2, vol: 1, img: 'mp_ilot2', sc: .8, ix: 197.5, iy: 52 },
+    { t: 'pivot', x: 3405, w: 429, h: 1250, T: 3.4, ph: 0 }, { t: 'pivot', x: 3885, w: 429, h: 1450, T: 3.4, ph: .67, v2: 1 }, { t: 'pivot', x: 4365, w: 429, h: 1650, T: 3.4, ph: .34 },   /* chaque feuille se remet à plat 1,1 s après la précédente */
+    { t: 'bloc', x: 4880, w: 290, h: 1850, lab: 'sommet 1', only: 2, vol: 1, img: 'mp_ilot2', sc: .8, ix: 197.5, iy: 52 }, { t: 'jarre', x: 5025, h: 1850 },
+    { t: 'bulle', x: 5500, h0: 40, h1: 2350, T: 1.3, v: 180, w: 150 }, { t: 'bulle', x: 5850, h0: 40, h1: 2350, T: 1.3, v: 180, w: 150, ph: .65 },
+    { t: 'bloc', x: 6050, w: 358, h: 2200, lab: 'sommet 2', only: 2, vol: 1, img: 'mp_sommet', sc: .75, ix: 284.5, iy: 120 },
+    { t: 'luciole', x: 6750, h: 2480 }, { t: 'luciole', x: 7100, h: 2560 }, { t: 'luciole', x: 7450, h: 2480 }, { t: 'luciole', x: 7800, h: 2580 }, { t: 'luciole', x: 8150, h: 2500 },
+    { t: 'bloc', x: 8550, w: 358, h: 2300, lab: 'sommet 3', only: 2, vol: 1, img: 'mp_sommet', sc: .75, ix: 284.5, iy: 120 }, { t: 'jarre', x: 8730, h: 2300 },
+  ],
+};
 const VERT_NONE = { camTop: 1700, plats: [], walls: [], lans: [], temps: [], tips: [], hooks: [] };
 // corniches des tours peintes (reliefs hauts) : Kaeru s'accroche à leurs bords libres, c'est-à-dire sans mur ni marche juste derrière
 function vertLedges() {
@@ -6949,7 +7246,7 @@ function vertBuild() {
     return { k, x, h, M, fa: 1, rew }; });
   const csv = vertSaved(false, 'coffre'); invImg('gv_coffre.webp');
   const autoCh = []; for (const b of VERT.big) if (b.rew && b.M.ch) for (const [cx, cy] of b.M.ch) autoCh.push([b.x + cx - b.M.a[0], b.h + b.M.a[1] - cy, b.rew]);   // coffres peints dans les ensembles (cachés, à la langue)
-  VERT.chests = (D.chests || []).concat(autoCh).map(([x, h, rew], i) => ({ x, h, rew, i, open: !!(csv && csv[i]), t: 9 }));
+  VERT.chests = (D.chests || []).concat(autoCh).map(([x, h, rew, dh, dl], i) => ({ x, h, rew, dh, dl, i, open: !!(csv && csv[i]), t: 9 }));
   VERT.camUp = D.camUp || []; VERT.flt = D.flt || null;
   VERT.birds = (D.birds || []).map(([x, h]) => ({ x, h, st: 0, t: Math.random() * 5, fx: x, fy: h, vx: 0, vy: 0, gone: false })); if (VERT.birds.length) invImg('gv_corm.webp');
   const pwall = VERT.walls; VERT.walls = D.walls.map(([k, x, h1, base]) => { const c = VA[k + '_cap']; PROG.plats.push({ x: x - c.cx + c.L, w: c.R - c.L, h: h1, hid: true }); return { k, x, h0: base || 0, base: base || 0, h1, hw: VA[k + '_seg'].hw, cv: null }; }).concat(pwall);
@@ -7029,7 +7326,7 @@ function vertAfter(dt, xPrev) {
   }
   // --- coffres : on les ouvre en marchant dessus
   for (const c of VERT.chests) { c.t += dt;
-    if (!c.open && A.onGround && Math.abs(hero.x - c.x) < 95 && Math.abs(A.y - c.h) < 40 && HERO.dead <= 0) {
+    if (!c.open && A.onGround && Math.abs(hero.x - c.x) < 95 && A.y - c.h > -(c.dl || 40) && A.y - c.h < (c.dh || 40) && HERO.dead <= 0) {
       c.open = true; c.t = 0; vertSaved(true, 'coffre'); sfx('special'); const msg = (GV_REW[c.rew] || GV_REW.koban)(); invMsg('Coffre : ' + msg, 4.5);
       for (let k = 0; k < 18; k++) inkFx.push({ x: c.x + rr(-30, 30), y: c.h + 50 + rr(-10, 20), vx: rr(-120, 120), vy: rr(120, 320), r: rr(3, 6), a: .9, col: 'gold', glow: true });
       if (HK) { HK.mood = 'joy'; HK.moodT = 1.2; } } }
@@ -7185,6 +7482,10 @@ function vertHud() {
    - sortie   { x, h, to, lab }                   sortie en hauteur vers un autre lieu
    - autel    { x, h, don }                       donne un don (Langue I, Langue II…)
    - jarre    { x, h }                            un têtard enfermé : on casse la jarre au sabre
+   - luciole  { x, h, r }                         boule de lucioles en l'air : la traverser rend le double saut (éteinte 2 s)
+   - bulle    { x, h0, h1, w, T, v, life, ph }   source de bulles : une bulle part de h0 toutes les T s, monte à v ; éclate en haut ou life s après qu'on s'y pose
+   - pivot    { x, w, h, T, amax, ph }           feuille sur tige qui bascule : tient à plat, fait glisser Kaeru quand elle penche
+   - cede + chain: 'id', cd                      effondrement en chaîne : poser le pied sur une planche fait céder les suivantes de la même chaîne, cd s l'une après l'autre
    - brume    { x0, x1, h0, h1, need }            cache ce qu'elle contient tant qu'on n'a pas le don (cloche)
    - peint    { img, x, sc, foot, wip }           peinture d'ensemble (gv_<img>.webp) : bord gauche en x, bas de l'image au sol (+ foot), échelle sc
    - facade   { img, x, h, sc, zone: [x0, x1, h0, h1] }   mur avant peint, devant Kaeru ; s'efface quand il est dans la zone
@@ -7196,13 +7497,13 @@ function mkPit(x) { if (MK.lv !== LVID) return false; for (const [a, b] of MK.pi
 function mkFogged(x, h) { for (const f of MK.fogs) if (!hasDon(f.need || 'cloche') && x > f.x0 && x < f.x1 && h > f.h0 && h < f.h1) return true; return false; }
 function mkPlat(e, x, w, h, extra) { const p = Object.assign({ x, w, h, mk: e, only: e.only }, extra || {}); e.p = p; if (!e.off) PROG.plats.push(p); return p; }
 function mkBuild(D) {
-  Object.assign(MK, { lv: LVID, list: [], pits: [], fogs: [], safe: { x: hero.x, y: 0 } });
+  Object.assign(MK, { lv: LVID, list: [], pits: [], fogs: [], pair: null, safe: { x: hero.x, y: 0 }, eau: D.pit === 'eau' });
   const L = D.mk || []; if (!L.length) { MK.lv = null; return; }
   const Q = progQ(), key = LVID + (D.ver ? '@' + D.ver : ''); Q.jar = Q.jar || {}; MK.jar = Q.jar[key] = Q.jar[key] || [];
   for (const f of L) if (f.t === 'brume') MK.fogs.push(f);
   let ji = 0;
   for (const s of L) {
-    const e = Object.assign({}, s); MK.list.push(e); for (const n of [e.img, e.cap, e.foot]) if (typeof n === 'string') invImg('gv_' + n + '.webp');
+    const e = Object.assign({}, s); MK.list.push(e); for (const n of [e.img, e.cap, e.foot, e.pimg, e.limg, e.img2]) if (typeof n === 'string') invImg('gv_' + n + '.webp');
     const at = e.x != null ? e.x + (e.w || 0) / 2 : e.a ? e.a[0] : 0, hh = e.h != null ? e.h : e.h1 != null ? e.h1 : e.h0 || 0;
     e.off = e.t !== 'brume' && MK.fogs.length > 0 && mkFogged(at, hh);
     if (e.t === 'bloc') mkPlat(e, e.x, e.w, e.h);
@@ -7210,13 +7511,17 @@ function mkBuild(D) {
     else if (e.t === 'peint' || e.t === 'facade') invImg('gv_' + e.img + '.webp');
     else if (e.t === 'derive') { e.v = e.v || 140; e.dir = 1; e.wait = 0; mkPlat(e, e.x0, e.w, e.h, { mov: 1 }); }
     else if (e.t === 'rebond') { e.sq = 0; mkPlat(e, e.x, e.w, e.h); }
+    else if (e.t === 'luciole') { e.cd = 0; e.r = e.r || 100; for (const n of ['luc1', 'luc2', 'luc3', 'luc4']) invImg('gv_mp_' + n + '.webp'); }
+    else if (e.t === 'bulle') { for (const n of ['bul1', 'bul2', 'bul3', 'bul4', 'bul5']) invImg('gv_mp_' + n + '.webp'); e.bs = []; e.sp = e.ph || 0; e.v = e.v || 170; e.w = e.w || 150; e.T = e.T || 1.2; e.life = e.life || 1.6; }
+    else if (e.t === 'pivot') { for (const n of ['piv_f1', 'piv_f2', 'luc4']) invImg('gv_mp_' + n + '.webp'); e.a = 0; e.T = e.T || 3.4; e.amax = e.amax || 1.2; mkPlat(e, e.x, e.w, e.h, { mov: 1 }); }
     else if (e.t === 'mobile') mkPlat(e, e.a[0], e.w, e.a[1], { mov: 1 });
     else if (e.t === 'nacelle') { mkPlat(e, e.x, e.w, e.h0, { mov: 1 }); }
-    else if (e.t === 'paire') { e.o = 0; e.d = e.d || 260; e.pa = mkPlat(e, e.a[0], e.a[2], e.a[1], { mov: 1 }); e.pb = mkPlat(e, e.b[0], e.b[2], e.b[1], { mov: 1 }); }
+    else if (e.t === 'paire') { e.o = 0; e.d = e.d || 260; e.pa = mkPlat(e, e.a[0], e.a[2], e.a[1], { mov: 1 }); e.pb = mkPlat(e, e.b[0], e.b[2], e.b[1], { mov: 1 }); MK.pair = e;
+      if (e.lest) e.L = { x: e.lest[0], h: e.lest[1], st: 0, vy: 0 }; }   /* lest : contrepoids pendu au-dessus de B, corde nouée en cut ; coupée au sabre, il tombe dans B qui descend */
     else if (e.t === 'mur') { const hw = e.hw || 46; e.hw = hw; VERT.walls.push({ k: 'pierre', painted: true, grey: true, x: e.x, h0: e.h0 || 0, base: e.h0 || 0, h1: e.h1, hw, cv: null, solid: !!(e.solid || e.notop && e.h0 > 0) });   /* seuls les pieux volants sont solides : un mât planté au sol laisse passer Kaeru devant */ if (!e.notop) mkPlat(e, e.x - hw, hw * 2, e.h1, { hid: true }); }   /* notop : un tronc qui continue, sans dessus où se poser */
     else if (e.t === 'crochet' || e.t === 'balance') { if (!e.off) { VERT.hooks = VERT.hooks || []; VERT.hooks.push({ k: null, painted: true, x: e.x, h: e.h, tx: e.x, ty: e.h, sw: e.t === 'balance', need: e.t === 'balance' ? 'langue2' : e.need, mk: e }); } }
-    else if (e.t === 'vide') MK.pits.push([e.x0, e.x1]);
-    else if (e.t === 'jarre') { e.i = ji++; e.broken = !!MK.jar[e.i]; e.bt = 9; for (const n of ['pt_jarre', 'pt_tesson1', 'pt_tesson2', 'pt_tesson3', 'pt_tesson4', 'pt_tesson5', 'pt_tesson6']) invImg('gv_' + n + '.webp'); }
+    else if (e.t === 'vide') MK.pits.push([e.x0, e.x1, e.peint]);   /* peint : le vide est dans le décor peint, rien à dessiner */
+    else if (e.t === 'jarre') { e.i = ji++; e.broken = !!MK.jar[e.i]; e.bt = 9; if (e.nac && MK.pair) MK.pair.jar = e;   /* nac : la jarre suit la nacelle B de la paire qui la précède */ for (const n of ['pt_jarre', 'pt_tesson1', 'pt_tesson2', 'pt_tesson3', 'pt_tesson4', 'pt_tesson5', 'pt_tesson6']) invImg('gv_' + n + '.webp'); }
     else if (e.t === 'barque') { e.a = 0; e.slip = 0; e.r = ((e.ay || 0) - (e.iy || 0)) * (e.sc || 1); mkPlat(e, e.x - e.w / 2, e.w, e.h, { mov: 1 }); }
     if (e.legs || e.t === 'barque') for (const n of ['pt_fourche', 'pt_pilotis', 'pt_pilotis_pied']) invImg('gv_' + n + '.webp');
     if (e.base) invImg('gv_' + e.base + '.webp');
@@ -7227,7 +7532,7 @@ function mkMove(p, nx, nh) {   // déplace un appui et porte Kaeru s'il est dess
   const on = mkOn(p) && !ACT.hang, dx = nx - p.x; p.x = nx; p.h = nh;
   if (on) { hero.x += dx; ACT.y = nh; ACT.vy = 0; }
 }
-const MK_DEB = { terre: ['mp_d_terre1', 'mp_d_terre2', 'mp_d_terre3', 'mp_d_terre4', 'mp_d_terre5', 'mp_d_ofuda1', 'mp_d_ofuda3'], pierre: ['mp_d_pierre1', 'mp_d_pierre2', 'mp_d_pierre3', 'mp_d_pierre4', 'mp_d_pierre5', 'mp_d_corde1', 'mp_d_corde2', 'mp_d_corde3'], feuille: ['mp_d_feuille1', 'mp_d_feuille2', 'mp_d_feuille3', 'mp_d_feuille4', 'mp_d_feuille5', 'mp_d_ofuda2', 'mp_d_ofuda1'] };   /* débris peints par matière (planche level_design/M_debris_marais.webp) */
+const MK_DEB = { bois: ['mp_d_corde1', 'mp_d_corde2', 'mp_d_corde3', 'mp_d_corde4', 'mp_d_ofuda1', 'mp_d_ofuda3'], terre: ['mp_d_terre1', 'mp_d_terre2', 'mp_d_terre3', 'mp_d_terre4', 'mp_d_terre5', 'mp_d_ofuda1', 'mp_d_ofuda3'], pierre: ['mp_d_pierre1', 'mp_d_pierre2', 'mp_d_pierre3', 'mp_d_pierre4', 'mp_d_pierre5', 'mp_d_corde1', 'mp_d_corde2', 'mp_d_corde3'], feuille: ['mp_d_feuille1', 'mp_d_feuille2', 'mp_d_feuille3', 'mp_d_feuille4', 'mp_d_feuille5', 'mp_d_ofuda2', 'mp_d_ofuda1'] };   /* débris peints par matière (planche level_design/M_debris_marais.webp) */
 function mkDebris(e, n) { const L = MK_DEB[e.deb]; if (!L || !e.dbr) return; const p = e.p;
   for (let i = 0; i < n; i++) e.dbr.push({ n: L[(Math.random() * L.length) | 0], x: p.x + p.w * (.15 + .7 * Math.random()), h: p.h - 20 - 40 * Math.random(), vx: rr(-120, 120), vh: rr(-60, 260), r: rr(0, 6.28), vr: rr(-5, 5), t: 0, s: rr(.32, .48) }); }
 function mkUpdate(dt) {
@@ -7235,18 +7540,37 @@ function mkUpdate(dt) {
   for (const e of MK.list) {
     if (e.t === 'cede') { const p = e.p;
       if (e.dbr && e.dbr.length) { for (const d of e.dbr) { d.vh -= 1500 * dt; d.x += d.vx * dt; d.h += d.vh * dt; d.r += d.vr * dt; d.t += dt; } e.dbr = e.dbr.filter(d => d.t < 2.2); }
-      if (e.st === 0 && mkOn(p)) { e.st = 1; e.k = 0; sfx('step'); vertChips(p.x + p.w / 2, p.h, 4); mkDebris(e, 2); }
+      if (e.st === 0 && mkOn(p)) { e.st = 1; e.k = 0; sfx('step'); vertChips(p.x + p.w / 2, p.h, 4); mkDebris(e, 2);
+        if (e.chain) { let r = 0; for (let i = MK.list.indexOf(e) + 1; i < MK.list.length; i++) { const o = MK.list[i]; if (o.t === 'cede' && o.chain === e.chain && o.st === 0) { r++; o.st = 1; o.k = -(e.cd || .45) * r; } } } }   /* effondrement en chaîne : les suivantes cèdent l'une après l'autre */
       else if (e.st === 1) { e.k += dt; if (e.k > .55) { e.st = 2; e.k = 0; const i = PROG.plats.indexOf(p); if (i >= 0) PROG.plats.splice(i, 1); if (A.hang && A.hang.p === p) A.hang = null; if (A.onGround && Math.abs(A.y - p.h) < 4 && hero.x > p.x - 8 && hero.x < p.x + p.w + 8) A.onGround = false; vertChips(p.x + p.w / 2, p.h, 10); mkDebris(e, 6); shake = Math.max(shake, 3); } }
       else if (e.st === 2) { e.k += dt; if (e.k > 3 && !(Math.abs(hero.x - (p.x + p.w / 2)) < p.w / 2 + 60 && Math.abs(A.y - p.h) < 220)) { e.st = 0; e.k = 0; if (!e.off) PROG.plats.push(p); } } }
     else if (e.t === 'rebond') { e.sq = Math.max(0, e.sq - dt * 3);   /* on retombe dessus : propulsé très haut (Saut tenu : un peu plus) */
       if (mkOn(e.p) && A.vy <= 0 && !A.hang) { A.vy = e.v * (isDown(...JUMP_KEYS) ? 1.1 : 1); A.onGround = false; A.airJumps = 1; A.airDash = true; A.coyote = 0; A.jumpBuf = 0; A.crouch = 0; A.holdT = 0; e.sq = 1; sfx('dash'); puff(hero.x, e.h, 5, .8); } }
+    else if (e.t === 'luciole') { if (e.cd > 0) e.cd -= dt;
+      else if (!A.onGround && !A.hang && Math.abs(hero.x - e.x) < e.r && Math.abs(A.y + 130 - e.h) < e.r + 50) { A.airJumps = 1; A.airDash = true; e.cd = 2; sfx('step'); puff(hero.x, A.y + 130, 6, .6); } }   /* rend le double saut */
+    else if (e.t === 'bulle') { e.sp -= dt;
+      if (e.sp <= 0) { e.sp += e.T; const p = { x: e.x - e.w / 2, w: e.w, h: e.h0, mk: e, mov: 1 }; PROG.plats.push(p); e.bs.push({ p, on: 0, life: e.life, pop: 0 }); }
+      for (const b of e.bs) { if (b.pop) { b.pop += dt; continue; } const on = mkOn(b.p) && !A.hang; if (on) b.on = 1; if (b.on) b.life -= dt;
+        mkMove(b.p, b.p.x, b.p.h + e.v * dt);
+        if (b.life <= 0 || b.p.h >= e.h1) { b.pop = .001; const i = PROG.plats.indexOf(b.p); if (i >= 0) PROG.plats.splice(i, 1); if (on) A.onGround = false; sfx('step'); } }
+      e.bs = e.bs.filter(b => b.pop < .3); }
+    else if (e.t === 'pivot') { const p = e.p, u = ((t / e.T + (e.ph || 0)) % 1 + 1) % 1, cyc = Math.floor(t / e.T + (e.ph || 0)), sg = cyc % 2 ? -1 : 1;   /* à plat 45 % du temps, puis penche et revient */
+      const k = u < .45 ? 0 : u < .7 ? (u - .45) / .25 : u < .8 ? 1 : 1 - (u - .8) / .2; e.a = sg * e.amax * (k * k * (3 - 2 * k));
+      const cx = e.x + e.w / 2, flat = Math.abs(e.a) < .32, has = PROG.plats.includes(p);
+      if (flat && !has) PROG.plats.push(p);
+      if (flat) { const hx = clamp(hero.x, p.x, p.x + p.w); mkMove(p, p.x, e.h - Math.tan(e.a) * (hx - cx)); }
+      else if (has) { const on = mkOn(p) && !A.hang; PROG.plats.splice(PROG.plats.indexOf(p), 1); if (on) { A.onGround = false; hero.vx = Math.sign(e.a) * 260; sfx('step'); } } }
     else if (e.t === 'mobile') { const f = .5 - .5 * Math.cos(t * 6.2832 / (e.T || 4) + (e.ph || 0)); mkMove(e.p, e.a[0] + (e.b[0] - e.a[0]) * f, e.a[1] + (e.b[1] - e.a[1]) * f); }
     else if (e.t === 'derive') { const p = e.p;
       if (e.wait > 0) e.wait -= dt; else { let nx = p.x + e.dir * e.v * dt; if (nx > e.x1) { nx = e.x1; e.dir = -1; e.wait = .7; } if (nx < e.x0) { nx = e.x0; e.dir = 1; e.wait = .7; } mkMove(p, nx, e.h + Math.sin(t * 2.1 + e.x0) * 5); } }
     else if (e.t === 'nacelle') { const p = e.p, up = mkOn(p), tg = up ? e.h1 : e.h0, sp = up ? 230 : 160;
       const nh = p.h + clamp(tg - p.h, -sp * dt, sp * dt); if (nh !== p.h) mkMove(p, p.x, nh); }
-    else if (e.t === 'paire') { const onA = mkOn(e.pa), onB = mkOn(e.pb), tg = onA ? e.d : onB ? -e.d : 0, sp = onA || onB ? 260 : 90;
-      e.o += clamp(tg - e.o, -sp * dt, sp * dt); mkMove(e.pa, e.pa.x, e.a[1] - e.o); mkMove(e.pb, e.pb.x, e.b[1] + e.o); }
+    else if (e.t === 'paire') { const L = e.L;
+      if (L && L.st === 0 && A.atk && A.atkT > .04 && Math.abs(hero.x + hero.dir * 70 - e.cut[0]) < 150 && Math.abs(A.y - e.cut[1]) < 200) { L.st = 1; L.vy = 0; sfx('block'); vertChips(e.cut[0], e.cut[1] + 40, 8, '#8f7a52'); }
+      if (L && L.st === 1) { L.vy += 2200 * dt; L.h -= L.vy * dt; if (L.h <= e.pb.h) { L.h = e.pb.h; L.st = 2; shake = Math.max(shake, 7); sfx('block'); } }
+      const onA = mkOn(e.pa), onB = mkOn(e.pb), lw = L && L.st === 2, tg = lw ? -e.d : onA ? e.d : onB ? -e.d : 0, sp = lw ? 200 : onA || onB ? 260 : 90;
+      e.o += clamp(tg - e.o, -sp * dt, sp * dt); mkMove(e.pa, e.pa.x, e.a[1] - e.o); mkMove(e.pb, e.pb.x, e.b[1] + e.o);
+      if (lw) L.h = e.pb.h; if (e.jar) e.jar.h = e.pb.h; }
     else if (e.t === 'jarre' && !e.broken) { if (A.atk && A.atkT > .04 && Math.abs(hero.x + hero.dir * 70 - e.x) < 150 && Math.abs(A.y - e.h) < 200) {
         e.broken = true; e.bt = 0; MK.jar[e.i] = 1; if (typeof invSave === 'function') invSave(); sfx('block'); shake = Math.max(shake, 5); vertChips(e.x, e.h + 50, 14, '#8a5a3a');
         const n = MK.list.filter(j => j.t === 'jarre' && j.broken).length, N = MK.list.filter(j => j.t === 'jarre').length;
@@ -7312,13 +7636,30 @@ function mkSkin(e) {
     if (ft && e.h0) { const w = ft.naturalWidth * sc; ctx.drawImage(ft, Math.round(X - w / 2), Math.round(y0 - 4), w, ft.naturalHeight * sc); }
     ctx.restore(); return true; }
   if (e.t === 'crochet' || e.t === 'balance') { const X = wx2sx(e.x), Y = G - e.h, Yr = Y + ((e.rt || 0) - (e.iy || 0)) * sc;
-    ctx.strokeStyle = '#8f7a52'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X, mkTie(e.x, e.h, -(cam.y || 0) - 40)); ctx.lineTo(X, Yr + 2); ctx.stroke(); ctx.drawImage(im, Math.round(X - (e.ix || 0) * sc), Math.round(Y - (e.iy || 0) * sc), W, H); ctx.restore(); return true; }
+    if (!e.norope) { ctx.strokeStyle = '#8f7a52'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X, mkTie(e.x, e.h, -(cam.y || 0) - 40)); ctx.lineTo(X, Yr + 2); ctx.stroke(); }   /* norope : anneau tenu par son ofuda peint */
+    ctx.drawImage(im, Math.round(X - (e.ix || 0) * sc), Math.round(Y - (e.iy || 0) * sc), W, H); ctx.restore(); return true; }
+  if (e.t === 'paire') {   /* nacelles peintes pendues à la poulie (anneau tenu par son ofuda) : deux cordes par nacelle jusqu'à un nœud, puis une jusqu'à l'anneau */
+    const PX = wx2sx(e.pul[0]), PY = G - e.pul[1], pim = e.pimg && gvImg(e.pimg), L = e.L;
+    if (PX < -900 || PX > VW + 900) { ctx.restore(); return true; }
+    ctx.strokeStyle = '#8a6438'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.setLineDash([]);   /* corde de paille : brun, un peu plus épaisse, comme la corde peinte des nacelles */
+    const s2 = e.psc || 1, pr = e.prl, lft = e.pa.x < e.pb.x ? e.pa : e.pb;
+    for (const p of [e.pa, e.pb]) { const xm = wx2sx(p.x + p.w / 2), y = G - p.h - 4, QX = pr ? PX + ((p === lft ? pr[0] : pr[1]) - e.pix) * s2 : PX, QY = pr ? PY + (pr[2] - e.piy) * s2 : PY;
+      if (e.ky != null) { ctx.beginPath(); ctx.moveTo(xm + (e.kx - e.ix) * sc, G - p.h + (e.ky - e.iy) * sc + 4); ctx.lineTo(QX, QY); ctx.stroke(); continue; }   /* nacelle peinte : sa corde s'arrête au nœud */
+      const x0 = wx2sx(p.x + 18), x1 = wx2sx(p.x + p.w - 18), yk = y - 120;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xm, yk); ctx.lineTo(x1, y); ctx.moveTo(xm, yk); ctx.lineTo(QX, QY); ctx.stroke(); }
+    if (L && L.st === 0) { const LX = wx2sx(L.x), LY = G - L.h - (e.liy || 0) * (e.lsc || 1);
+      ctx.beginPath(); ctx.moveTo(LX, LY + 6); ctx.lineTo(PX, PY); ctx.lineTo(wx2sx(e.cut[0]), G - e.cut[1] - 6); ctx.stroke(); }
+    if (pim) { ctx.drawImage(pim, Math.round(PX - (e.pix || 0) * s2), Math.round(PY - (e.piy || 0) * s2), Math.round(pim.naturalWidth * s2), Math.round(pim.naturalHeight * s2)); }
+    for (const p of [e.pa, e.pb]) { const cx = wx2sx(p.x + p.w / 2), Y = G - p.h, ix = e.ix != null ? e.ix : im.naturalWidth / 2, im2 = p === e.pb && e.img2 && gvImg(e.img2) || im; ctx.drawImage(im2, Math.round(cx - ix * sc), Math.round(Y - (e.iy || 0) * sc), Math.round(W), Math.round(H)); }
+    const lim = L && e.limg && gvImg(e.limg); if (lim) { const s3 = e.lsc || 1, lw = lim.naturalWidth * s3, lh = lim.naturalHeight * s3; ctx.drawImage(lim, Math.round(wx2sx(L.x) - (e.lix != null ? e.lix : lim.naturalWidth / 2) * s3), Math.round(G - L.h - (e.liy != null ? e.liy : lim.naturalHeight) * s3), Math.round(lw), Math.round(lh)); }
+    ctx.restore(); return true; }
   if (e.t === 'barque') { const X = wx2sx(e.x), Ya = G - e.h + e.r, ps = e.ps || sc; if (X < -W - 100 || X > VW + W + 100) { ctx.restore(); return true; }
     const fk = !e.nopil && gvImg('pt_fourche'), yf = Ya - 42 * ps; if (!e.nopil) mkPilotis(X, yf + 250 * ps, ps); if (fk) ctx.drawImage(fk, Math.round(X - 117 * ps), Math.round(yf), Math.round(fk.naturalWidth * ps), Math.round(fk.naturalHeight * ps));   /* fourche : l'axe (y 42 de l'image) sous la quille */
     ctx.translate(X, Ya); ctx.rotate(e.a); ctx.drawImage(im, Math.round(-(e.ix || 0) * sc), Math.round(-(e.ay || 0) * sc), Math.round(W), Math.round(H)); ctx.restore(); return true; }
   const p = e.p; if (!p) { ctx.restore(); return false; }
   if (e.legs) { const cx0 = wx2sx(p.x + p.w / 2), yl = G - p.h + ((e.lb || 0) - (e.iy || 0)) * sc - 6; for (const lx of e.legs) mkPilotis(cx0 + (lx - (e.ix || 0)) * sc, yl, e.ps || .6); }   /* bloc sur pilotis : un pilotis planté sous chaque pied */
   const cx = wx2sx(p.x + p.w / 2), Y = G - p.h, ix = e.ix != null ? e.ix : im.naturalWidth / 2, iy = e.iy || 0;
+  if (e.cable) { ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(wx2sx(e.cable[0]), G - e.cable[2]); ctx.lineTo(wx2sx(e.cable[1]), G - e.cable[2]); ctx.stroke(); }   /* câble tendu (nacelle à câble) */
   if (cx < -W - 100 || cx > VW + W + 100) { ctx.restore(); return true; }
   if (e.t === 'rebond' && e.sq) { const k = e.sq; ctx.translate(cx, Y + 40); ctx.scale(1 + .12 * k, 1 - .22 * k); ctx.translate(-cx, -Y - 40); }
   ctx.drawImage(im, Math.round(cx - ix * sc), Math.round(Y - iy * sc), Math.round(W), Math.round(H)); ctx.restore(); return true;
@@ -7334,16 +7675,55 @@ function mkDraw() {
   if (MK.lv !== LVID) return;
   MK.peint = false; for (const e of MK.list) if (e.t === 'peint' && mkShow(e)) { const im = gvImg(e.img); if (im) { mkPaint(e, im, e.x, e.foot || 0, e.sc); MK.peint = true; } }
   if (MK.peint && !window.__gris) { ctx.save(); ctx.globalAlpha = 1; } const G = CFG.groundLine, top = -(cam.y || 0) - 40, ghost = MK.peint && !window.__gris;   /* sous une peinture, les blocs de calage sont cachés (?gris=1 pour les voir) */
-  for (const [a, b] of MK.pits) { const X0 = wx2sx(a), X1 = wx2sx(b); if (X1 < -50 || X0 > VW + 50) continue; const gr = ctx.createLinearGradient(0, G - 20, 0, G + 340);
+  for (const [a, b, pp] of MK.pits) { const X0 = wx2sx(a), X1 = wx2sx(b); if (pp || X1 < -50 || X0 > VW + 50) continue;
+    if (MK.eau) { const F = 90, top = G - 30, H2 = VH + 40 - top;   /* l'étang profond : teinte de l'eau peinte, bords fondus dans la berge */
+      ctx.save(); const gw = ctx.createLinearGradient(0, top, 0, VH + 40); gw.addColorStop(0, 'rgba(92,140,140,0)'); gw.addColorStop(.06, 'rgba(70,118,122,.92)'); gw.addColorStop(.45, 'rgba(38,74,82,.95)'); gw.addColorStop(1, 'rgba(22,44,52,.95)'); ctx.fillStyle = gw;
+      ctx.fillRect(X0 + F, top, X1 - X0 - 2 * F, H2);
+      for (let i = 0; i < F; i += 6) { ctx.globalAlpha = (i + 3) / F; ctx.fillRect(X0 + i, top, 6, H2); ctx.fillRect(X1 - i - 6, top, 6, H2); }
+      ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(220,240,235,.28)'; ctx.lineWidth = 2; for (let k = 0; k < 6; k++) { const yy = G - 6 + k * 16, ph = t * (.5 + k * .08) + k; ctx.beginPath(); for (let x = X0 + F; x <= X1 - F; x += 36) { const y2 = yy + Math.sin(x * .018 + ph) * 2.5; if (x === X0 + F) ctx.moveTo(x, y2); else ctx.lineTo(x, y2); } ctx.stroke(); }
+      ctx.restore(); continue; }
+    const gr = ctx.createLinearGradient(0, G - 20, 0, G + 340);
     gr.addColorStop(0, '#1a1410'); gr.addColorStop(1, '#050304'); ctx.fillStyle = gr; ctx.fillRect(X0, G - 18, X1 - X0, 600); ctx.fillStyle = '#4a3a2a'; ctx.fillRect(X0 - 8, G - 22, 16, 60); ctx.fillRect(X1 - 8, G - 22, 16, 60); mkLabel('vide', (X0 + X1) / 2, G + 60, '#e88'); }
   for (const e of MK.list) {
+    if (e.nodraw) continue;   /* appui peint sur une autre pièce (le chapeau du grand jizo) */
     if (ghost && !e.img && e.t !== 'jarre' && e.t !== 'autel' && e.t !== 'sortie') continue;   /* pièces peintes (img) dessinées même sous une peinture */
     if (e.img && e.t !== 'cede' && e.t !== 'peint' && e.t !== 'facade' && mkShow(e) && mkSkin(e)) continue;
     if (e.t === 'barque') { mkSlab(e.p, MK_COL.cede, 'barque'); continue; }
     const need = e.need ? ' [' + e.need + ']' : '';
+    if (e.t === 'luciole') { const X = wx2sx(e.x), Y = G - e.h; if (X < -150 || X > VW + 150) continue;
+      { const n = e.cd > 1.7 ? 'luc3' : e.cd > .3 ? 'luc4' : e.cd > 0 ? 'luc3' : Math.floor(t * 4 + e.x) % 2 ? 'luc1' : 'luc2', im = gvImg('mp_' + n);   /* planche M_lucioles : essaim autour de l'ofuda */
+        if (im && !window.__gris) { const sc = .8, w = im.naturalWidth * sc, h = im.naturalHeight * sc, by = Math.sin(t * 2.2 + e.x) * 6, dx = Math.round(X - w / 2), dy = Math.round(Y - h / 2 + by);
+          ctx.drawImage(im, dx, dy, Math.round(w), Math.round(h)); if (e.cd <= 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .55 + .15 * Math.sin(t * 5 + e.x); ctx.drawImage(im, dx, dy, Math.round(w), Math.round(h)); ctx.restore(); }   /* les lucioles brillent sur le ciel clair */
+          continue; } }
+      ctx.save(); ctx.globalAlpha = e.cd > 0 ? .22 : 1;
+      for (let i = 0; i < 11; i++) { const a = i * 2.4 + t * (1.3 + i % 3 * .4), r = 18 + (i * 7) % 34; ctx.fillStyle = i % 2 ? '#e8f59a' : '#c6e06a'; ctx.beginPath(); ctx.arc(X + Math.cos(a) * r, Y + Math.sin(a * 1.3) * r * .8, 4 + i % 3, 0, 6.283); ctx.fill(); }
+      ctx.strokeStyle = 'rgba(220,240,150,.45)'; ctx.setLineDash([5, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, e.r, 0, 6.283); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); mkLabel('luciole · ' + e.h, X, Y - e.r - 10, '#dfe99a'); continue; }
+    if (e.t === 'bulle') { const X = wx2sx(e.x); if (X < -200 || X > VW + 200) continue;
+      { const b1 = gvImg('mp_bul1');   /* planche M_bulles : bulles (contour irisé, intérieur transparent), qui apparaissent en fondu */
+        if (b1 && !window.__gris) { const sc = .6, R1 = b1.naturalHeight * sc / 2;
+          for (const b of e.bs) { const n = b.pop ? (b.pop < .15 ? 'mp_bul4' : 'mp_bul5') : b.on && b.life < .5 ? 'mp_bul3' : b.on && b.life > e.life - .25 ? 'mp_bul2' : 'mp_bul1', im = gvImg(n); if (!im) continue;
+            const w = im.naturalWidth * sc, h = im.naturalHeight * sc, cy = G - b.p.h + R1 - 4, wob = b.pop ? 1 : 1 + .03 * Math.sin(t * 6 + b.p.h * .01);
+            ctx.save(); ctx.globalAlpha = clamp((b.p.h - e.h0) / 90, 0, 1); ctx.drawImage(im, Math.round(X - w * wob / 2), Math.round(cy - h / wob / 2), Math.round(w * wob), Math.round(h / wob)); ctx.restore(); }   /* apparaît en fondu : rien n'est posé sur le chemin */
+          continue; } }
+      ctx.save(); const R0 = e.w / 2;
+      for (const b of e.bs) { const Y = G - b.p.h + R0 * .85; if (b.pop) { ctx.globalAlpha = Math.max(0, 1 - b.pop / .3); ctx.strokeStyle = '#d8f0ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X, Y, R0 * (1 + b.pop * 2), 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; continue; }
+        const wob = 1 + .04 * Math.sin(t * 7 + b.p.h * .01); ctx.fillStyle = b.on ? 'rgba(255,214,170,.32)' : 'rgba(170,215,240,.28)'; ctx.strokeStyle = b.on && b.life < .5 ? '#ffb070' : '#cfeaff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(X, Y, R0 * wob, R0 * .85 / wob, 0, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.ellipse(X - R0 * .4, Y - R0 * .4, R0 * .18, R0 * .1, -.6, 0, 6.283); ctx.fill(); }
+      ctx.restore(); mkLabel('bulles ' + e.h0 + ' → ' + e.h1, X, G - e.h0 + 40, '#bfe2ff'); mkLabel('éclatent ici', X, G - e.h1 - 10, '#bfe2ff'); continue; }
+    if (e.t === 'pivot') { const cx = wx2sx(e.x + e.w / 2), Y = G - e.h; if (cx < -300 || cx > VW + 300) continue;
+      { const L = gvImg(e.v2 ? 'mp_piv_f2' : 'mp_piv_f1'), O = gvImg('mp_luc4');   /* planche M_pivots : feuille d'esprit qui pivote autour de l'ofuda accroché sous son cœur */
+        if (L && O && !window.__gris) { const sc = e.sc || .36, lw = L.naturalWidth * sc, lh = L.naturalHeight * sc, ay = Y + (L.naturalHeight - 9) * sc, ow = 70 * .6, oh = 130 * .6, sw = Math.sin(t * 1.7 + e.x) * .08;   /* l'ofuda propre, pris au centre de la planche des lucioles */
+          ctx.save(); ctx.translate(cx, ay); ctx.rotate(e.a);
+          ctx.save(); ctx.translate(0, -6); ctx.rotate(-e.a * .6 + sw); ctx.drawImage(O, 185, 152, 70, 130, Math.round(-ow / 2), 0, Math.round(ow), Math.round(oh)); ctx.restore();
+          ctx.drawImage(L, Math.round(-lw / 2), Math.round(-lh), Math.round(lw), Math.round(lh)); ctx.restore();
+          continue; } }
+      ctx.save();
+      ctx.strokeStyle = '#5b6b3a'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(cx, Y + 14); ctx.lineTo(cx, G); ctx.stroke();
+      ctx.translate(cx, Y); ctx.rotate(e.a); ctx.fillStyle = Math.abs(e.a) < .32 ? '#6f9a4a' : '#4d6b34'; ctx.fillRect(-e.w / 2, 0, e.w, 24); ctx.strokeStyle = 'rgba(28,18,12,.9)'; ctx.lineWidth = 3; ctx.strokeRect(-e.w / 2, 0, e.w, 24);
+      ctx.restore(); mkLabel('pivot · ' + e.h, cx, Y - 30, '#cfe6a8'); continue; }
     if (e.t === 'bloc') { const p = e.p; if (e.pend) { const X = wx2sx(p.x); mkRope(X + 20, top, G - p.h); mkRope(X + p.w - 20, top, G - p.h); } else if (e.plein) { const X = wx2sx(p.x); ctx.fillStyle = '#7a7060'; ctx.fillRect(X, G - p.h + 20, p.w, p.h - 20); ctx.strokeStyle = 'rgba(28,18,12,.8)'; ctx.lineWidth = 2; ctx.strokeRect(X, G - p.h + 20, p.w, p.h - 20); } else if (e.vol) { const X = wx2sx(p.x); ctx.fillStyle = '#5d6b48'; ctx.beginPath(); ctx.moveTo(X + 6, G - p.h + 24); ctx.lineTo(X + p.w / 2, G - p.h + 24 + Math.min(150, p.w * .5)); ctx.lineTo(X + p.w - 6, G - p.h + 24); ctx.closePath(); ctx.fill(); } else mkPosts(p, '#6d6455'); mkSlab(p, e.off ? 'rgba(141,130,112,.35)' : MK_COL.bloc, (e.lab || '') + need); }
-    else if (e.t === 'cede') { const p = e.p, sh = e.st === 1 ? Math.sin(t * 70) * 4 : 0, dy = e.st === 2 ? Math.min(900, e.k * e.k * 1400) : 0, al = e.st === 2 ? Math.max(0, 1 - e.k * 1.6) : 1;
-      const fl = e.img && e.sc && mkShow(e), cr = fl && e.img2 && (e.st === 1 || e.st === 2 && al > 0), fim = fl ? gvImg(cr ? e.img2 : e.img) : null;
+    else if (e.t === 'cede') { const p = e.p, sh = e.st === 1 && e.k > 0 ? Math.sin(t * 70) * 4 : 0, dy = e.st === 2 ? Math.min(900, e.k * e.k * 1400) : 0, al = e.st === 2 ? Math.max(0, 1 - e.k * 1.6) : 1;
+      const fl = e.img && e.sc && mkShow(e), cr = fl && e.img2 && (e.st === 1 && e.k > 0 || e.st === 2 && al > 0), fim = fl ? gvImg(cr ? e.img2 : e.img) : null;
       if (fl) { if (MK.peint && !window.__gris) ctx.restore(); ctx.save(); if (VERT.flt) ctx.filter = VERT.flt;
         if (fim) { const a2 = al > 0 ? al : e.k > 2.4 ? Math.min(1, (e.k - 2.4) * .6) : 0, sc = e.sc, ix = cr ? e.ix2 : e.ix, iy = cr ? e.iy2 : e.iy;   /* plateforme flottante : (ix, iy) de l'image au milieu du dessus de l'appui */
           if (a2 > 0) { const cx = wx2sx(p.x + p.w / 2) + sh, Y = G - p.h + (al > 0 ? dy : 0), w = fim.naturalWidth * sc, h = fim.naturalHeight * sc;
@@ -7371,7 +7751,7 @@ function mkDraw() {
     else if (e.t === 'mur') { const X = wx2sx(e.x - e.hw), Y = G - e.h1; if (X < VW + 80 && X + 2 * e.hw > -80) { ctx.fillStyle = MK_COL.mur; ctx.fillRect(X, Y, 2 * e.hw, e.h1 - (e.h0 || 0)); ctx.strokeStyle = 'rgba(28,18,12,.9)'; ctx.lineWidth = 3; ctx.strokeRect(X, Y, 2 * e.hw, e.h1 - (e.h0 || 0)); mkLabel('mur · ' + e.h1, X + e.hw, Y - 8); } }
     else if (e.t === 'crochet' || e.t === 'balance') { const X = wx2sx(e.x), Y = G - e.h; if (X < -100 || X > VW + 100) continue; if (e.t === 'balance') mkRope(X, top, Y - 18);
       ctx.strokeStyle = e.off ? 'rgba(200,190,170,.3)' : e.t === 'balance' ? '#d8b25a' : '#c9c2b4'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(X, Y, 18, 0, 6.283); ctx.stroke(); mkLabel((e.t === 'balance' ? 'balancier' : 'langue') + ' · ' + e.h + need, X, Y - 34); }
-    else if (e.t === 'sortie') { const X = wx2sx(e.x), Y = G - e.h; ctx.fillStyle = '#a8432c'; ctx.fillRect(X - 70, Y - 230, 16, 230); ctx.fillRect(X + 54, Y - 230, 16, 230); ctx.fillRect(X - 95, Y - 250, 190, 20); ctx.fillRect(X - 80, Y - 205, 160, 12); mkLabel('sortie → ' + (e.lab || e.to), X, Y - 262, '#ffd27a'); }
+    else if (e.t === 'sortie' && !e.hid) { const X = wx2sx(e.x), Y = G - e.h; ctx.fillStyle = '#a8432c'; ctx.fillRect(X - 70, Y - 230, 16, 230); ctx.fillRect(X + 54, Y - 230, 16, 230); ctx.fillRect(X - 95, Y - 250, 190, 20); ctx.fillRect(X - 80, Y - 205, 160, 12); mkLabel('sortie → ' + (e.lab || e.to), X, Y - 262, '#ffd27a'); }
     else if (e.t === 'autel') { const X = wx2sx(e.x), Y = G - e.h, got = hasDon(e.don); ctx.fillStyle = got ? '#5d5a52' : '#8c7a4a'; ctx.fillRect(X - 40, Y - 70, 80, 70); ctx.strokeStyle = '#2a1e14'; ctx.lineWidth = 3; ctx.strokeRect(X - 40, Y - 70, 80, 70); mkLabel('autel : ' + (DONS[e.don] ? DONS[e.don].n : e.don) + (got ? ' (pris)' : ''), X, Y - 84, '#ffd27a'); }
     else if (e.t === 'jarre') { const X = wx2sx(e.x), Y = G - e.h; if (X < -100 || X > VW + 100) continue;
       const jim = gvImg('pt_jarre'); if (jim) { const js = .6; ctx.save(); if (VERT.flt) ctx.filter = VERT.flt;   /* jarre peinte (planche M_jetee_hasu) */
@@ -8857,6 +9237,7 @@ function menuItems() {
     { label: 'Nouvelle partie', act: () => { WORLD.visited.clear(); WORLD.cleared.clear(); storyReset(); startGame('m_nenuphars', true); } },
     { label: 'Zone test · les hauteurs', act: () => startGame('l_hauteurs', false) },
     { label: 'Zone test · maquette des mécanismes', act: () => startGame('l_maquette', false) },
+    { label: 'Zone test · atelier des défis', act: () => startGame('l_defis', false) },
     { label: 'Options', act: () => openOptions() },
     { label: 'Plein écran', act: () => toggleFullscreen() },
     ...(IS_APP ? [{ label: 'Quitter le jeu', act: () => quitGame() }] : []),
@@ -13047,8 +13428,8 @@ function pollGamepad() {
 }
 function update(dt) {
   if (CINE.pending && window.__nocine) CINE.pending = null;
-  if (LVID === 'b_pluie' && WAVE.done && WAVE.calm <= 0 && !CINE.pending && !CINE.seen.has('souvenir') && STATE === 'play' && !TALK.on && !SCENE.on && HERO.dead <= 0) CINE.pending = 'souvenir';
-  if (LVID === 'c_corniche' && WAVE.done && WAVE.calm <= 0 && !CINE.pending && !CINE.seen.has('kurotsuru2') && STATE === 'play' && !TALK.on && HERO.dead <= 0) CINE.pending = 'kurotsuru2';
+  if (LVID === 'b_pluie' && !window.__nocine && WAVE.done && WAVE.calm <= 0 && !CINE.pending && !CINE.seen.has('souvenir') && STATE === 'play' && !TALK.on && !SCENE.on && HERO.dead <= 0) CINE.pending = 'souvenir';
+  if (LVID === 'c_corniche' && !window.__nocine && WAVE.done && WAVE.calm <= 0 && !CINE.pending && !CINE.seen.has('kurotsuru2') && STATE === 'play' && !TALK.on && HERO.dead <= 0) CINE.pending = 'kurotsuru2';
   if ((LVID === 'c_corniche' || LVID === 'c_kurotsuru') && CINE.seen.has('kurotsuru2') && !CINE.seen.has('shira_retour') && !CINE.on && !CINE.pending && progQ().shira === 'spare' && STATE === 'play' && !TALK.on) CINE.pending = 'shira_retour';
   if (LVID === 's_aosagi' && WAVE.done && !CINE.pending && !CINE.seen.has('aveu') && STATE === 'play' && !TALK.on && HERO.dead <= 0 && !enemies.some(e => !e.dead && ENEMY[e.type].boss)) CINE.pending = 'aveu';
   if (LVID === 'f_duel' && WAVE.done && !CINE.pending && !CINE.seen.has('choix') && STATE === 'play' && !TALK.on && HERO.dead <= 0 && !enemies.some(e => !e.dead && ENEMY[e.type].boss)) CINE.pending = 'choix';
